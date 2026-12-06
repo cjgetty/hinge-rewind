@@ -14,6 +14,7 @@ import './editorial.css'
 import { RecapPass } from './RecapPass'
 import { ActivityPrint } from './ActivityPrint'
 import './creative.css'
+import './scenes.css'
 
 const demoSideQuest = 'The date ended. My dumpling ranking began.'
 
@@ -34,7 +35,7 @@ const histories: { id: History; label: string; description: string }[] = [
   { id: 'quiet', label: 'Quiet stretch', description: 'A shorter story with one match' },
   { id: 'early-pause', label: 'Early pause', description: 'A chapter that ended after 41 days' },
 ]
-type Card = { title: string; theme: string; content: ReactNode; ownsNavigation?: boolean; available?: boolean; personal?: boolean }
+type Card = { title: string; theme: string; backdrop?: string; content: ReactNode; ownsNavigation?: boolean; available?: boolean; personal?: boolean }
 
 function App() {
   const [step, setStep] = useState(-1)
@@ -170,6 +171,7 @@ function App() {
     {
       title: 'The Plot Twist',
       theme: 'twist',
+      backdrop: 'bookstore',
       personal: true,
       available: !quiet,
       ownsNavigation: true,
@@ -188,6 +190,7 @@ function App() {
     {
       title: 'The Side Quest',
       theme: 'quest',
+      backdrop: quiet ? 'coffee' : 'dumplings',
       personal: true,
       ownsNavigation: true,
       content: <MemoryCard
@@ -303,6 +306,11 @@ function App() {
           onPointerUp={finishGesture}
           onPointerCancel={() => { gestureStart.current = null }}
         >
+          {card.backdrop && (
+            <div className="photo-scene" aria-hidden="true">
+              <img src={`${import.meta.env.BASE_URL}scenes/${card.backdrop}.jpg`} alt="" />
+            </div>
+          )}
           <div className="story-track" aria-label={`Card ${step + 1} of ${visibleCards.length}`}>
             {visibleCards.map(({ title }, index) => <span aria-hidden="true" data-seen={index <= step} key={title} />)}
           </div>
