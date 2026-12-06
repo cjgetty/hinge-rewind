@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { PrintArtwork, PrintStyle } from './printArt'
 
 const printStyles: PrintStyle[] = ['Orbit', 'Halftone', 'Ticket']
@@ -8,6 +8,8 @@ export const eraHeadlines = [
   'Best Use of a Tuesday',
   'Most Committed to the Coffee Walk',
 ] as const
+
+type PrintFrame = { image: HTMLCanvasElement; style: PrintStyle; seed: number }
 
 type Props = {
   matchCount: number
@@ -19,11 +21,44 @@ export function DatingEra({ headline, onChange, matchCount }: Props) {
   const [showPreview, setShowPreview] = useState(false)
   const [style, setStyle] = useState<PrintStyle>('Orbit')
   const [seed, setSeed] = useState(1)
+  const [artwork, setArtwork] = useState<PrintFrame | null>(null)
+  const [failed, setFailed] = useState(false)
+  const poster = useRef<HTMLCanvasElement>(null)
+  const printer = useRef<PrintArtwork | null>(null)
+  const latestPrint = useRef({ style, seed })
+  const frame = artwork?.style === style && artwork.seed === seed ? artwork : null
+
+  useEffect(() => {
+    latestPrint.current = { style, seed }
+    printer.current?.draw(style, seed)
+  }, [style, seed])
+
+  useEffect(() => {
+    let active = true
+    void import('./printArt').then(({ createPrintArtwork }) => {
+      if (!active) return
+      const { style, seed } = latestPrint.current
+      printer.current = createPrintArtwork(style, seed, (image, style, seed) => {
+        if (active) setArtwork({ image, style, seed })
+      })
+    }).catch(() => { if (active) setFailed(true) })
+
+    return () => {
+      active = false
+      printer.current?.dispose()
+      printer.current = null
+    }
+  }, [])
+
+  useLayoutEffect(() => {
+    if (artwork) poster.current?.getContext('2d')?.drawImage(artwork.image, 0, 0)
+  }, [artwork])
 
   return (
     <>
       <h1 tabIndex={-1}>What era are you in?</h1>
-      <div className="era-poster" data-print={style} aria-hidden="true">
+      <div className="era-poster" data-print={style} data-live={Boolean(artwork)} aria-hidden="true">
+        <canvas ref={poster} width={720} height={720} />
         <span>MY DATING ERA</span>
         <strong>{headline.trim() || eraHeadlines[0]}</strong>
       </div>
@@ -56,7 +91,8 @@ export function DatingEra({ headline, onChange, matchCount }: Props) {
           headline={headline.trim()}
           matchCount={matchCount}
           style={style}
-          seed={seed}
+          artwork={frame}
+          failed={failed}
           onStyle={setStyle}
           onRemix={() => setSeed((value) => value + 1)}
           onClose={() => setShowPreview(false)}
@@ -70,68 +106,47 @@ type SharePreviewProps = {
   headline: string
   matchCount: number
   style: PrintStyle
-  seed: number
+  artwork: PrintFrame | null
+  failed: boolean
   onStyle: (style: PrintStyle) => void
   onRemix: () => void
   onClose: () => void
 }
 
-function SharePreview({ headline, matchCount, style, seed, onStyle, onRemix, onClose }: SharePreviewProps) {
+function SharePreview({ headline, matchCount, style, artwork, failed, onStyle, onRemix, onClose }: SharePreviewProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [includeMatches, setIncludeMatches] = useState(false)
   const [downloadError, setDownloadError] = useState(false)
-  const [artwork, setArtwork] = useState<{ image: HTMLCanvasElement; style: PrintStyle } | null>(null)
-  const printer = useRef<PrintArtwork | null>(null)
-  const latestPrint = useRef({ style, seed })
   const title = headline || eraHeadlines[0]
-  useEffect(() => {
-    dialog.current?.showModal()
-  }, [])
 
   useEffect(() => {
-    latestPrint.current = { style, seed }
-    printer.current?.draw(style, seed)
-  }, [style, seed])
-
-  useEffect(() => {
-    let active = true
-    void import('./printArt').then(({ createPrintArtwork }) => {
-      if (!active) return
-      const { style, seed } = latestPrint.current
-      printer.current = createPrintArtwork(style, seed, (image, renderedStyle) => {
-        const output = canvas.current
-        if (active && output) setArtwork({ image, style: renderedStyle })
-      })
-    }).catch(() => { /* The built-in layout remains available. */ })
-    return () => {
-      active = false
-      printer.current?.dispose()
-      printer.current = null
-    }
+    const modal = dialog.current
+    modal?.showModal()
+    return () => { if (modal?.open) modal.close() }
   }, [])
 
   const matchLabel = `${matchCount} ${matchCount === 1 ? 'match' : 'matches'}`
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const context = canvas.current?.getContext('2d')
     if (!context) return
 
     context.fillStyle = '#332042'
     context.fillRect(0, 0, 720, 720)
-    if (artwork?.style === style) {
+    if (artwork) {
       context.drawImage(artwork.image, 0, 0)
     } else {
       context.save()
       context.translate(690, 660)
-    context.rotate(-0.35)
-    context.strokeStyle = '#e8efaa55'
-    context.lineWidth = 2
-    for (const radius of [90, 120, 150, 180]) {
-      context.beginPath()
-      context.ellipse(0, 0, radius * 1.6, radius, 0, 0, Math.PI * 2)
-      context.stroke()
-    }
+      context.rotate(-0.35)
+      context.strokeStyle = '#e8efaa55'
+      context.lineWidth = 2
+      for (const radius of [90, 120, 150, 180]) {
+        context.beginPath()
+        context.ellipse(0, 0, radius * 1.6, radius, 0, 0, Math.PI * 2)
+        context.stroke()
+      }
       context.restore()
     }
     context.fillStyle = '#e8efaa'
@@ -166,7 +181,7 @@ function SharePreview({ headline, matchCount, style, seed, onStyle, onRemix, onC
     if (includeMatches) context.fillText(matchLabel, 64, 593)
     context.font = '21px system-ui'
     context.fillText('Hinge Rewind · Fictional demo', 64, 657)
-  }, [title, includeMatches, matchLabel, artwork, style])
+  }, [title, includeMatches, matchLabel, artwork])
 
   useEffect(() => {
     if (!artwork || matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -202,11 +217,11 @@ function SharePreview({ headline, matchCount, style, seed, onStyle, onRemix, onC
         </header>
         <div className="print-controls" role="group" aria-label="Print style">
           {printStyles.map((option) => (
-            <button key={option} type="button" aria-pressed={style === option} onClick={() => onStyle(option)}>
+            <button key={option} type="button" aria-pressed={style === option} disabled={failed} onClick={() => onStyle(option)}>
               {option}
             </button>
           ))}
-          <button className="remix-button" type="button" onClick={onRemix}><span aria-hidden="true">↻</span> Remix</button>
+          <button className="remix-button" type="button" disabled={!artwork} onClick={onRemix}><span aria-hidden="true">↻</span> Remix</button>
         </div>
         <label className="print-stat">
         <input
@@ -225,7 +240,8 @@ function SharePreview({ headline, matchCount, style, seed, onStyle, onRemix, onC
         aria-label={includeMatches ? `${title}. ${matchLabel}.` : title}
       />
       </div>
-      <button className="primary-action" type="button" onClick={download}>Download share card</button>
+      <button className="primary-action" type="button" disabled={!artwork && !failed} onClick={download}>Download share card</button>
+        {failed && <p role="status">The classic print is available to download.</p>}
         {downloadError && <p role="alert">The image couldn’t be saved. Try downloading it again.</p>}
       </div>
     </dialog>

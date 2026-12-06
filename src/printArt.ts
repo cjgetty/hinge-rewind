@@ -18,7 +18,7 @@ export type PrintArtwork = {
 export function createPrintArtwork(
   initialStyle: PrintStyle,
   initialSeed: number,
-  onDraw: (canvas: HTMLCanvasElement, style: PrintStyle) => void,
+  onDraw: (canvas: HTMLCanvasElement, style: PrintStyle, seed: number) => void,
 ): PrintArtwork {
   const size = 720
   const canvas = document.createElement('canvas')
@@ -95,7 +95,7 @@ export function createPrintArtwork(
       }
 
       p.pop()
-      onDraw(canvas, style)
+      onDraw(canvas, style, seed)
     }
   }, mount)
 

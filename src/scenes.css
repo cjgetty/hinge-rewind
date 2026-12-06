@@ -183,3 +183,20 @@
 [data-theme="era"] .share-sheet button:focus-visible { outline-color: var(--purple); }
 @keyframes era-orbit { from { opacity: 0; scale: 1.18; } }
 @media (prefers-reduced-motion: reduce) { .recap-card[data-theme="era"]::before { animation: none; } }
+
+.era-poster canvas {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: auto;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+}
+[data-theme="era"] .era-poster[data-live="true"] {
+  color: #fff8ed;
+  background: var(--era-ink);
+}
+.era-poster[data-live="true"] canvas { opacity: 1; }
+.era-poster[data-live="true"]::after { content: none; }
+[data-theme="era"] .era-poster[data-live="true"] > span { color: var(--era-highlight); }
