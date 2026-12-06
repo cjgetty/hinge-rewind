@@ -4,6 +4,7 @@ import { countActivity } from './activityTotals'
 import { demoActivity } from './demoActivity'
 import { countMatches, demoMatches } from './demoMatches'
 import { demoPromptLikes, demoPrompts, findTopPrompt } from './demoPrompts'
+import { demoMemory, PlotTwist } from './PlotTwist'
 import './style.css'
 
 const { events, startDay, endDayExclusive } = demoActivity
@@ -11,7 +12,7 @@ const activity = countActivity(events, startDay, endDayExclusive)
 const matches = countMatches(demoMatches, startDay, endDayExclusive)
 
 const topPrompt = findTopPrompt(demoPrompts, demoPromptLikes, startDay, endDayExclusive)
-const cardCount = topPrompt ? 4 : 3
+const cardCount = topPrompt ? 5 : 4
 const matchProgress = [
   { label: 'Matches', count: matches.total },
   { label: 'Conversations started', count: matches.milestones.started },
@@ -20,10 +21,12 @@ const matchProgress = [
   { label: 'You’d see them again', count: matches.milestones.wouldSeeAgain },
 ]
 
-type Screen = 'intro' | 'activity' | 'matches' | 'prompt' | 'real-life'
+type Screen = 'intro' | 'activity' | 'matches' | 'prompt' | 'real-life' | 'plot-twist' | 'finished'
 
 function App() {
   const [screen, setScreen] = useState<Screen>('intro')
+  const [memory, setMemory] = useState(demoMemory)
+  const [keepMemory, setKeepMemory] = useState(false)
 
   function showScreen(next: Screen) {
     setScreen(next)
@@ -87,7 +90,7 @@ function App() {
       )}
       {screen === 'real-life' && (
         <>
-          <p className="label">{cardCount} of {cardCount} · From Like to Real Life</p>
+          <p className="label">{cardCount - 1} of {cardCount} · From Like to Real Life</p>
           <h1>And then you put your phone down.</h1>
           <dl className="match-progress">
             {matchProgress.map(({ label, count }) => (
@@ -101,8 +104,31 @@ function App() {
           <p className="date-note">Date counts come from this demo’s self-reported We Met responses.</p>
           <nav aria-label="Recap controls">
             <button type="button" onClick={() => showScreen(topPrompt ? 'prompt' : 'matches')}>Previous card</button>
+            <button type="button" onClick={() => showScreen('plot-twist')}>Next card</button>
             <button type="button" onClick={() => showScreen('intro')}>Back to start</button>
           </nav>
+        </>
+      )}
+      {screen === 'plot-twist' && (
+        <>
+          <p className="label">{cardCount} of {cardCount} · The Plot Twist</p>
+          <PlotTwist
+            memory={memory}
+            onSave={setMemory}
+            onBack={() => showScreen('real-life')}
+            onFinish={(keep) => {
+              setKeepMemory(keep)
+              if (!keep) setMemory(demoMemory)
+              showScreen('finished')
+            }}
+          />
+        </>
+      )}
+      {screen === 'finished' && (
+        <>
+          <h1>That’s a wrap.</h1>
+          {keepMemory && <p>Your memory is saved for this demo session.</p>}
+          <button type="button" onClick={() => showScreen('intro')}>Back to start</button>
         </>
       )}
     </main>

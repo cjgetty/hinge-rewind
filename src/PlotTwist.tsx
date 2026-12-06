@@ -6,7 +6,7 @@ type Props = {
   memory: string
   onSave: (memory: string) => void
   onBack: () => void
-  onFinish: () => void
+  onFinish: (keepMemory: boolean) => void
 }
 
 export function PlotTwist({ memory, onSave, onBack, onFinish }: Props) {
@@ -31,8 +31,8 @@ export function PlotTwist({ memory, onSave, onBack, onFinish }: Props) {
           <nav aria-label="Recap controls">
             <button type="button" onClick={onBack}>Previous card</button>
             <button type="button" onClick={() => setDraft(memory)}>Edit memory</button>
-            <button type="button" onClick={onFinish}>Finish recap</button>
-            <button type="button" onClick={onFinish}>Skip and finish</button>
+            <button type="button" onClick={() => onFinish(true)}>Keep memory and finish</button>
+            <button type="button" onClick={() => onFinish(false)}>Skip and finish</button>
           </nav>
         </>
       ) : (

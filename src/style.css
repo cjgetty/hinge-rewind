@@ -114,3 +114,32 @@ nav {
   font-size: 0.875rem;
   margin-block-end: 1.5rem;
 }
+
+.memory-editor {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 1.5rem;
+}
+
+.memory-editor textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  background: #fffefd;
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+.memory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
