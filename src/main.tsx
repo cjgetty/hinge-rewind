@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { countActivity } from './activityTotals'
 import { demoActivity } from './demoActivity'
@@ -10,125 +10,133 @@ import './style.css'
 const { events, startDay, endDayExclusive } = demoActivity
 const activity = countActivity(events, startDay, endDayExclusive)
 const matches = countMatches(demoMatches, startDay, endDayExclusive)
-
 const topPrompt = findTopPrompt(demoPrompts, demoPromptLikes, startDay, endDayExclusive)
-const cardCount = topPrompt ? 5 : 4
-const matchProgress = [
-  { label: 'Matches', count: matches.total },
-  { label: 'Conversations started', count: matches.milestones.started },
-  { label: 'Two-way conversations', count: matches.milestones.replied },
-  { label: 'Dates you reported', count: matches.milestones.reportedDate },
-  { label: 'You’d see them again', count: matches.milestones.wouldSeeAgain },
-]
 
-type Screen = 'intro' | 'activity' | 'matches' | 'prompt' | 'real-life' | 'plot-twist' | 'finished'
+function Stats({ items }: { items: [string, number][] }) {
+  return (
+    <dl className="stats">
+      {items.map(([label, value]) => (
+        <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+      ))}
+    </dl>
+  )
+}
+
+type Card = { title: string; content: ReactNode; ownsNavigation?: boolean }
 
 function App() {
-  const [screen, setScreen] = useState<Screen>('intro')
+  const [step, setStep] = useState(-1)
   const [memory, setMemory] = useState(demoMemory)
   const [keepMemory, setKeepMemory] = useState(false)
+  const shell = useRef<HTMLElement>(null)
+  const currentStep = useRef(step)
 
-  function showScreen(next: Screen) {
-    setScreen(next)
-  }
+  useEffect(() => {
+    if (currentStep.current !== step) {
+      shell.current?.querySelector('h1')?.focus()
+      currentStep.current = step
+    }
+  }, [step])
+
+  const matchProgress: [string, number][] = [
+    ['Matches', matches.total],
+    ['Conversations started', matches.milestones.started],
+    ['Two-way conversations', matches.milestones.replied],
+    ['Dates you reported', matches.milestones.reportedDate],
+    ['You’d see them again', matches.milestones.wouldSeeAgain],
+  ]
+
+  const cards: Card[] = [
+    {
+      title: 'The Great Scroll',
+      content: <>
+        <h1 tabIndex={-1}>Your thumb had opinions.</h1>
+        <Stats items={ [['Profiles passed', activity.pass], ['Likes sent', activity.like_sent]] } />
+      </>,
+    },
+    {
+      title: 'The Double Take',
+      content: <>
+        <h1 tabIndex={-1}>{matches.total} matches.</h1>
+        <p>You sent the first like on {matches.sent}.</p>
+        <Stats items={[
+          ['From likes you sent', matches.sent],
+          ['From likes you received', matches.received],
+          ...(matches.unknown > 0 ? [['First like unavailable', matches.unknown] as [string, number]] : []),
+        ]} />
+      </>,
+    },
+    ...(topPrompt ? [{
+      title: 'You Had Me at…',
+      content: <>
+        <h1 tabIndex={-1}>Your most-liked prompt.</h1>
+        <blockquote className="prompt-answer">“{topPrompt.answer}”</blockquote>
+        <p>{topPrompt.likes} likes on this answer.</p>
+      </>,
+    }] : []),
+    {
+      title: 'From Like to Real Life',
+      content: <>
+        <h1 tabIndex={-1}>And then you put your phone down.</h1>
+        <dl className="match-progress">
+          {matchProgress.map(([label, count]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{count}</dd>
+              <span aria-hidden="true" style={{ width: `${(count / (matches.total || 1)) * 100}%` }} />
+            </div>
+          ))}
+        </dl>
+        <p className="date-note">Date counts come from this demo’s self-reported We Met responses.</p>
+      </>,
+    },
+    {
+      title: 'The Plot Twist',
+      ownsNavigation: true,
+      content: <PlotTwist
+        memory={memory}
+        onSave={setMemory}
+        onBack={() => setStep(step - 1)}
+        onFinish={(keep) => {
+          setKeepMemory(keep)
+          if (!keep) setMemory(demoMemory)
+          setStep(cards.length)
+        }}
+      />,
+    },
+  ]
+
+  const card = cards[step]
 
   return (
-    <main className="shell">
+    <main className="shell" ref={shell}>
       <p className="label">Independent portfolio prototype · fictional data</p>
-      {screen === 'intro' && (
+      {step === -1 && (
         <>
-          <h1>Hinge Rewind</h1>
+          <h1 tabIndex={-1}>Hinge Rewind</h1>
           <p>A little rewind on your dating life lately.</p>
-          <button type="button" onClick={() => showScreen('activity')}>Start the demo</button>
+          <button type="button" onClick={() => setStep(0)}>Start the demo</button>
         </>
       )}
-      {screen === 'activity' && (
-        <>
-          <p className="label">1 of {cardCount} · The Great Scroll</p>
-          <h1>Your thumb had opinions.</h1>
-          <dl className="stats">
-            <div><dt>Profiles passed</dt><dd>{activity.pass}</dd></div>
-            <div><dt>Likes sent</dt><dd>{activity.like_sent}</dd></div>
-          </dl>
-          <nav aria-label="Recap controls">
-            <button type="button" onClick={() => showScreen('intro')}>Back to start</button>
-            <button type="button" onClick={() => showScreen('matches')}>Next card</button>
-          </nav>
-        </>
+      {card && (
+        <section className="recap-card" key={card.title}>
+          <p className="label">{step + 1} of {cards.length} · {card.title}</p>
+          {card.content}
+          {!card.ownsNavigation && (
+            <nav aria-label="Recap controls">
+              <button type="button" onClick={() => setStep(step - 1)}>
+                {step === 0 ? 'Back to start' : 'Previous card'}
+              </button>
+              <button type="button" onClick={() => setStep(step + 1)}>Next card</button>
+            </nav>
+          )}
+        </section>
       )}
-      {screen === 'matches' && (
+      {step === cards.length && (
         <>
-          <p className="label">2 of {cardCount} · The Double Take</p>
-          <h1>{matches.total} matches.</h1>
-          <p>You sent the first like on {matches.sent}.</p>
-          <dl className="stats">
-            <div><dt>From likes you sent</dt><dd>{matches.sent}</dd></div>
-            <div><dt>From likes you received</dt><dd>{matches.received}</dd></div>
-            {matches.unknown > 0 && (
-              <div><dt>First like unavailable</dt><dd>{matches.unknown}</dd></div>
-            )}
-          </dl>
-          <nav aria-label="Recap controls">
-            <button type="button" onClick={() => showScreen('activity')}>Previous card</button>
-            <button type="button" onClick={() => showScreen(topPrompt ? 'prompt' : 'real-life')}>Next card</button>
-            <button type="button" onClick={() => showScreen('intro')}>Back to start</button>
-          </nav>
-        </>
-      )}
-      {screen === 'prompt' && topPrompt && (
-        <>
-          <p className="label">3 of {cardCount} · You Had Me at…</p>
-          <h1>Your most-liked prompt.</h1>
-          <blockquote className="prompt-answer">“{topPrompt.answer}”</blockquote>
-          <p>{topPrompt.likes} likes on this answer.</p>
-          <nav aria-label="Recap controls">
-            <button type="button" onClick={() => showScreen('matches')}>Previous card</button>
-            <button type="button" onClick={() => showScreen('real-life')}>Next card</button>
-            <button type="button" onClick={() => showScreen('intro')}>Back to start</button>
-          </nav>
-        </>
-      )}
-      {screen === 'real-life' && (
-        <>
-          <p className="label">{cardCount - 1} of {cardCount} · From Like to Real Life</p>
-          <h1>And then you put your phone down.</h1>
-          <dl className="match-progress">
-            {matchProgress.map(({ label, count }) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{count}</dd>
-                <span aria-hidden="true" style={{ width: `${(count / (matches.total || 1)) * 100}%` }} />
-              </div>
-            ))}
-          </dl>
-          <p className="date-note">Date counts come from this demo’s self-reported We Met responses.</p>
-          <nav aria-label="Recap controls">
-            <button type="button" onClick={() => showScreen(topPrompt ? 'prompt' : 'matches')}>Previous card</button>
-            <button type="button" onClick={() => showScreen('plot-twist')}>Next card</button>
-            <button type="button" onClick={() => showScreen('intro')}>Back to start</button>
-          </nav>
-        </>
-      )}
-      {screen === 'plot-twist' && (
-        <>
-          <p className="label">{cardCount} of {cardCount} · The Plot Twist</p>
-          <PlotTwist
-            memory={memory}
-            onSave={setMemory}
-            onBack={() => showScreen('real-life')}
-            onFinish={(keep) => {
-              setKeepMemory(keep)
-              if (!keep) setMemory(demoMemory)
-              showScreen('finished')
-            }}
-          />
-        </>
-      )}
-      {screen === 'finished' && (
-        <>
-          <h1>That’s a wrap.</h1>
+          <h1 tabIndex={-1}>That’s a wrap.</h1>
           {keepMemory && <p>Your memory is saved for this demo session.</p>}
-          <button type="button" onClick={() => showScreen('intro')}>Back to start</button>
+          <button type="button" onClick={() => setStep(-1)}>Back to start</button>
         </>
       )}
     </main>
