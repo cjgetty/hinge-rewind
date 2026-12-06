@@ -1,5 +1,5 @@
 import {
-  CanvasTexture, DoubleSide, FrontSide, Group, MathUtils, Mesh, MeshBasicMaterial,
+  AmbientLight, CanvasTexture, DirectionalLight, DoubleSide, FrontSide, Group, MathUtils, Mesh, MeshPhongMaterial,
   PerspectiveCamera, PlaneGeometry, Scene, SRGBColorSpace, WebGLRenderer,
 } from 'three'
 
@@ -66,7 +66,7 @@ function ticketTexture(days: number, face: 'front' | 'back' | 'stack') {
   return texture
 }
 
-export function createPassScene(host: HTMLDivElement, days: number, onUnavailable: () => void): PassScene | null {
+export function createPassScene(host: HTMLDivElement, days: number, onUnavailable: () => void, onFirstFrame: () => void): PassScene | null {
   let renderer: WebGLRenderer
   try {
     renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' })
@@ -75,11 +75,18 @@ export function createPassScene(host: HTMLDivElement, days: number, onUnavailabl
   }
 
   const world = new Scene()
+  world.add(new AmbientLight(0xfff3ed, 1.75))
+  const keyLight = new DirectionalLight(0xfff4d4, 2.0)
+  keyLight.position.set(-2.5, 3.25, 4)
+  world.add(keyLight)
+  const rimLight = new DirectionalLight(0xe0bbfa, 0.85)
+  rimLight.position.set(3, -1.5, -2)
+  world.add(rimLight)
   const camera = new PerspectiveCamera(35, 1, 0.1, 40)
   camera.position.z = 7.4
   const geometry = new PlaneGeometry(3.2, 1.97)
   const textures = (['front', 'back', 'stack'] as const).map(face => ticketTexture(days, face))
-  const materials = textures.map(map => new MeshBasicMaterial({ map, alphaTest: 0.4, side: DoubleSide }))
+  const materials = textures.map(map => new MeshPhongMaterial({ map, alphaTest: 0.4, side: DoubleSide, shininess: 28, specular: 0x363636 }))
   const stack = new Mesh(geometry, materials[2])
   stack.position.set(-0.29, 0.04, -0.37)
   stack.rotation.set(-0.09, -0.28, 0.27)
@@ -100,24 +107,32 @@ export function createPassScene(host: HTMLDivElement, days: number, onUnavailabl
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let requestId = 0
+  let firstFrame = true
+  let unavailable = false
   let backVisible = false
   let tiltX = 0
   let tiltY = 0
 
   function render() {
     requestId = 0
+    if (unavailable) return
     const destinationX = reduced.matches ? 0 : 0.13 + tiltY
     const destinationY = (backVisible ? Math.PI : 0) + (reduced.matches ? 0 : -0.2 + tiltX)
     const easing = reduced.matches ? 1 : 0.19
     pass.rotation.x = MathUtils.lerp(pass.rotation.x, destinationX, easing)
     pass.rotation.y = MathUtils.lerp(pass.rotation.y, destinationY, easing)
+    stack.rotation.y = -0.28 + (reduced.matches ? 0 : pass.rotation.y % Math.PI * 0.13)
     renderer.render(world, camera)
+    if (firstFrame) {
+      firstFrame = false
+      onFirstFrame()
+    }
 
     if (Math.abs(pass.rotation.x - destinationX) + Math.abs(pass.rotation.y - destinationY) > 0.001) schedule()
   }
 
   function schedule() {
-    if (!requestId) requestId = requestAnimationFrame(render)
+    if (!unavailable && !requestId) requestId = requestAnimationFrame(render)
   }
 
   function resize() {
@@ -133,6 +148,8 @@ export function createPassScene(host: HTMLDivElement, days: number, onUnavailabl
 
   function contextLost(event: Event) {
     event.preventDefault()
+    unavailable = true
+    cancelAnimationFrame(requestId)
     onUnavailable()
   }
 

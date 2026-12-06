@@ -76,3 +76,13 @@ button.ink-toggle {
 .ink-days button { background: transparent; color: #332042; border: 0; width: 100%; min-height: 2.65rem; padding: 0.25rem 0; font-size: 0.7rem; font-weight: 700; }
 .ink-days button[aria-pressed="true"] { background: #332042; color: #fffaf3; }
 .ink-panel p { margin: 0.35rem 0.4rem 0.25rem; font-size: 0.8rem; font-weight: 650; }
+
+.recap-pass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at var(--pass-light-x, 50%) var(--pass-light-y, 42%), #ffce924a, transparent 61%);
+}
+@media (prefers-reduced-motion: reduce) { .recap-pass::after { background: none; } }

@@ -13,8 +13,7 @@ export function RecapPass({ days }: { days: number }) {
     setReady(false)
     void import('./passScene').then(({ createPassScene }) => {
       if (!active || !host.current) return
-      scene.current = createPassScene(host.current, days, () => setReady(false))
-      setReady(Boolean(scene.current))
+      scene.current = createPassScene(host.current, days, () => setReady(false), () => setReady(true))
     }).catch(() => { if (active) setReady(false) })
 
     return () => {
@@ -29,7 +28,7 @@ export function RecapPass({ days }: { days: number }) {
   }, [showBack, ready])
 
   function beginDrag(event: PointerEvent<HTMLDivElement>) {
-    if (!ready || event.button !== 0 || (event.target as HTMLElement).closest('button')) return
+    if (!ready || !event.isPrimary || event.button !== 0 || (event.target as HTMLElement).closest('button')) return
     dragStart.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
     event.currentTarget.setPointerCapture(event.pointerId)
   }
@@ -37,11 +36,18 @@ export function RecapPass({ days }: { days: number }) {
   function drag(event: PointerEvent<HTMLDivElement>) {
     const start = dragStart.current
     if (start?.id === event.pointerId) {
-      scene.current?.tilt((event.clientX - start.x) / 150, (event.clientY - start.y) / 150)
+      const x = (event.clientX - start.x) / 150
+      const y = (event.clientY - start.y) / 150
+      event.currentTarget.style.setProperty('--pass-light-x', `${Math.min(85, Math.max(15, 50 + x * 24))}%`)
+      event.currentTarget.style.setProperty('--pass-light-y', `${Math.min(84, Math.max(16, 42 + y * 25))}%`)
+      scene.current?.tilt(x, y)
     }
   }
 
-  function endDrag() {
+  function endDrag(event: PointerEvent<HTMLDivElement>) {
+    if (dragStart.current?.id !== event.pointerId) return
+    event.currentTarget.style.removeProperty('--pass-light-x')
+    event.currentTarget.style.removeProperty('--pass-light-y')
     dragStart.current = null
     scene.current?.tilt(0, 0)
   }
