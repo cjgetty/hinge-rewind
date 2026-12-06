@@ -17,7 +17,6 @@ export function ActivityPrint({ counts }: { counts: readonly number[] }) {
   }, [counts, selected])
 
   useEffect(() => {
-    if (!open) return
     let active = true
     void import('./printArt').then(({ createActivityArtwork }) => {
       if (!active || !canvas.current) return
@@ -31,10 +30,9 @@ export function ActivityPrint({ counts }: { counts: readonly number[] }) {
       artwork.current?.dispose()
       artwork.current = null
     }
-  }, [open])
+  }, [])
 
   function toggle() {
-    setReady(false)
     setOpen(!open)
   }
 
@@ -42,12 +40,12 @@ export function ActivityPrint({ counts }: { counts: readonly number[] }) {
 
   return (
     <div className="activity-print">
+      <canvas className="ink-backdrop" ref={canvas} width={630} height={900} aria-hidden="true" data-ready={ready} />
       <button className="ink-toggle" type="button" aria-expanded={open} onClick={toggle}>
         <span aria-hidden="true">✦</span> {open ? 'Hide weekly print' : 'Explore your week'}
       </button>
       {open && (
         <div className="ink-panel">
-          <canvas ref={canvas} width={630} height={168} aria-hidden="true" data-ready={ready} />
           <div className="ink-days" role="group" aria-label="Day of the week">
             {weekdays.map((day, index) => (
               <button

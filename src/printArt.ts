@@ -131,31 +131,38 @@ export function createActivityArtwork(
   const sketch = new p5((p) => {
     p.setup = () => {
       p.pixelDensity(1)
-      p.createCanvas(630, 168, canvas)
+      p.createCanvas(display.width, display.height, canvas)
       p.noLoop()
       ready = true
     }
 
     p.draw = () => {
       p.randomSeed(29)
-      p.background('#322042')
+      p.clear()
       p.noStroke()
-      p.fill('#4d345e')
-      p.rect(selected * 90 + 4, 4, 82, 160, 12)
 
+      const lane = p.width / 7
       counts.forEach((count, day) => {
-        const marks = Math.min(count, 32)
-        const columns = Math.min(5, Math.max(1, marks))
-        const rows = Math.ceil(marks / columns)
-        p.fill(day === selected ? '#ebf2a8' : '#b994c7')
+        const center = lane * (day + 0.5)
+        const marks = Math.min(count, 44)
+        p.fill(day === selected ? '#bd8cc66b' : '#bd8cc62c')
+        p.rect(day * lane + 1, p.height * 0.12, lane - 2, p.height * 0.78, 28)
+
+        p.fill(day === selected ? '#f0f5b4a0' : '#dac0e28a')
         for (let index = 0; index < marks; index++) {
-          const x = day * 90 + 45 + (index % columns - (columns - 1) / 2) * 12 + p.random(-2, 2)
-          const y = 84 + (Math.floor(index / columns) - (rows - 1) / 2) * 15 + p.random(-3, 3)
-          p.ellipse(x, y, p.random(4, 7), p.random(10, 18))
+          const x = center + p.random(-lane * 0.36, lane * 0.36)
+          const y = p.height * (0.21 + index / Math.max(1, marks) * 0.64) + p.random(-17, 17)
+          p.push()
+          p.translate(x, y)
+          p.rotate(-0.34 + p.random(-0.24, 0.24))
+          p.ellipse(0, 0, p.random(5, 12), p.random(22, 64))
+          p.pop()
         }
       })
 
-      display.getContext('2d')?.drawImage(canvas, 0, 0)
+      const surface = display.getContext('2d')
+      surface?.clearRect(0, 0, display.width, display.height)
+      surface?.drawImage(canvas, 0, 0)
       onDraw()
     }
   }, mount)
