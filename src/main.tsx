@@ -75,6 +75,17 @@ function App() {
       </>,
     }] : []),
     {
+      title: 'Someone Said Hi',
+      content: <>
+        <h1 tabIndex={-1}>Someone broke the ice.</h1>
+        <p>You sent the first message in {matches.milestones.startedByYou} conversations.</p>
+        <Stats items={[
+          ['Conversations started', matches.milestones.started],
+          ['Went both ways', matches.milestones.replied],
+        ]} />
+      </>,
+    },
+    {
       title: 'From Like to Real Life',
       content: <>
         <h1 tabIndex={-1}>And then you put your phone down.</h1>
