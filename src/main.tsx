@@ -10,6 +10,7 @@ import { quietActivity, quietMatches, quietSideQuest } from './quietHistory'
 import './style.css'
 
 import './mobile.css'
+import './editorial.css'
 
 const demoSideQuest = 'The date ended. My dumpling ranking began.'
 
@@ -95,15 +96,19 @@ function App() {
       content: <>
         <h1 tabIndex={-1}>{quiet ? 'A quieter stretch.' : 'Your thumb had opinions.'}</h1>
         <Stats items={ [['Profiles passed', activity.pass], ['Likes sent', activity.like_sent]] } />
-        {peakTime && <p>{peakTime} was your busiest time for sending likes.</p>}
+        {peakTime && <p className="peak-time"><span aria-hidden="true">◷</span><span><small>Peak liking time</small><strong>{peakTime}</strong></span></p>}
       </>,
     },
     {
       title: 'The Double Take',
       theme: 'matches',
       content: <>
-        <h1 tabIndex={-1}>{matches.total} {matches.total === 1 ? 'match' : 'matches'}.</h1>
-        <p>You sent the first like on {matches.sent}.</p>
+        <h1 className="match-headline" tabIndex={-1}><strong>{matches.total}</strong> {matches.total === 1 ? 'match' : 'matches'}.</h1>
+        <div className="match-ribbon" aria-hidden="true">
+          {([['sent', matches.sent], ['received', matches.received], ['unknown', matches.unknown]] as const)
+            .filter(([, count]) => count > 0)
+            .map(([side, count]) => <span key={side} data-side={side} style={{ flex: count }} />)}
+        </div>
         <Stats items={[
           ['From likes you sent', matches.sent],
           ['From likes you received', matches.received],
@@ -116,8 +121,11 @@ function App() {
       theme: 'prompt',
       content: <>
         <h1 tabIndex={-1}>Your most-liked prompt.</h1>
-        <blockquote className="prompt-answer">“{topPrompt.answer}”</blockquote>
-        <p>{topPrompt.likes} likes on this answer.</p>
+        <figure className="prompt-reveal">
+          <span aria-hidden="true" className="quote-mark">“</span>
+          <blockquote>{topPrompt.answer}</blockquote>
+          <figcaption><span aria-hidden="true">♥</span> {topPrompt.likes} likes on this answer</figcaption>
+        </figure>
       </>,
     }] : []),
     {
@@ -126,11 +134,11 @@ function App() {
       available: matches.milestones.started > 0,
       content: <>
         <h1 tabIndex={-1}>Someone broke the ice.</h1>
-        <p>You sent the first message in {matches.milestones.startedByYou} conversations.</p>
-        <Stats items={[
-          ['Conversations started', matches.milestones.started],
-          ['Went both ways', matches.milestones.replied],
-        ]} />
+        <dl className="chat-stats">
+          <div><dt>Conversations started</dt><dd>{matches.milestones.started}</dd></div>
+          <div><dt>Went both ways</dt><dd>{matches.milestones.replied}</dd></div>
+        </dl>
+        <p className="chat-note">You broke the ice in <strong>{matches.milestones.startedByYou}</strong>.</p>
       </>,
     },
     {
@@ -139,6 +147,10 @@ function App() {
       available: matches.milestones.reportedDate > 0,
       content: <>
         <h1 tabIndex={-1}>And then you put your phone down.</h1>
+        <div className="date-ticket" aria-hidden="true">
+          <div><span>WE MET</span><strong>{matches.milestones.reportedDate}</strong><span>DATES REPORTED</span></div>
+          <div><strong>{matches.milestones.wouldSeeAgain}</strong><span>I’D SEE THEM AGAIN</span></div>
+        </div>
         <dl className="match-progress">
           {matchProgress.map(([label, count]) => (
             <div key={label}>

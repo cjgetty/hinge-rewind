@@ -1,0 +1,110 @@
+
+[data-theme="scroll"] .story-content .stats {
+  grid-template-columns: 1.28fr 1fr;
+  gap: 0.65rem;
+}
+[data-theme="scroll"] .story-content .stats > div {
+  min-height: 9.5rem;
+  padding: 1rem 0.85rem;
+}
+[data-theme="scroll"] .story-content .stats > div:first-child {
+  background: #332042;
+  color: #fff9f3;
+  border-color: transparent;
+}
+[data-theme="scroll"] .story-content .stats > div:first-child dd { color: #e8efaa; }
+[data-theme="scroll"] .story-content .stats > div:first-child dt { color: #f0e3f3; }
+[data-theme="scroll"] .story-content .stats > div:last-child { background: #e8efaa; border-color: transparent; }
+[data-theme="scroll"] .story-content .stats dd { font-size: clamp(2.8rem, 12vw, 5rem); }
+.story-content .peak-time {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0.85rem 0 0;
+  padding: 0.6rem 0;
+  font-size: 0.87rem;
+}
+.peak-time > span:first-child {
+  background: #ede1f2;
+  color: #56296a;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  font-size: 1.25rem;
+}
+.peak-time small, .peak-time strong { display: block; }
+.peak-time strong { color: #332042; }
+
+.story-content .match-headline strong {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  font-size: clamp(6.6rem, 25vw, 10rem);
+  line-height: 0.86;
+  font-weight: 400;
+  color: #80384f;
+  letter-spacing: -0.1em;
+}
+.match-ribbon { display: flex; gap: 0.22rem; margin-top: 1.25rem; height: 0.62rem; overflow: hidden; border-radius: 0.6rem; }
+.match-ribbon span { min-width: 0; border-radius: 0.25rem; }
+.match-ribbon [data-side="sent"] { background: #80384f; }
+.match-ribbon [data-side="received"] { background: #e6a4b2; }
+.match-ribbon [data-side="unknown"] { background: #b6a4b4; }
+[data-theme="matches"] .story-content .stats { margin-top: 0.65rem; }
+[data-theme="matches"] .story-content .stats > div { border: 0; padding-inline: 0; background: transparent; min-height: unset; }
+[data-theme="matches"] .story-content .stats dd { font-size: clamp(2rem, 8vw, 3rem); }
+
+.prompt-reveal {
+  margin: 1.4rem 0 0;
+  background: #f1dcae;
+  border-radius: 1.15rem;
+  padding: 0.9rem 1.15rem 1.15rem;
+  box-shadow: inset 0 0 0 1px #d8c192;
+}
+.quote-mark { display: block; height: 2.7rem; color: #8d4d2b; font: 400 5rem/1 Georgia, serif; }
+.prompt-reveal blockquote { margin: 0.4rem 0 0.95rem; font: italic 400 clamp(1.65rem, 7.25vw, 2.7rem)/1.04 Georgia, serif; letter-spacing: -0.035em; }
+.prompt-reveal figcaption { border-top: 1px solid #b18b5e; padding-top: 0.7rem; font-size: 0.86rem; }
+.prompt-reveal figcaption span { color: #8d4d2b; margin-inline-end: 0.25rem; }
+
+.chat-stats { display: grid; gap: 0.6rem; margin: 1.25rem 0 0.65rem; }
+.chat-stats > div {
+  display: flex;
+  width: fit-content;
+  max-width: 94%;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 1.05rem 1.05rem 1.05rem 0.23rem;
+  background: #e0eacb;
+}
+.chat-stats > div + div { justify-self: end; border-radius: 1.05rem 1.05rem 0.23rem 1.05rem; background: #354b37; color: #fffcf4; }
+.chat-stats dd { order: -1; margin: 0; font: 400 2.5rem/1 Georgia, serif; }
+.chat-stats dt, .story-content .chat-note { font-size: 0.9rem; }
+
+.date-ticket {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  margin-block-start: 1.1rem;
+  overflow: hidden;
+  border-radius: 0.85rem;
+  background: #dfd3f4;
+  color: #34234b;
+}
+.date-ticket > div { display: grid; align-content: center; gap: 0.22rem; padding: 0.8rem 1rem; }
+.date-ticket > div + div { border-left: 2px dashed #a08ebc; background: #eae1f8; }
+.date-ticket span { font-size: 0.66rem; letter-spacing: 0.075em; font-weight: 750; }
+.date-ticket strong { font: 400 clamp(2.5rem, 12vw, 4.15rem)/0.88 Georgia, serif; }
+[data-theme="dates"] .story-content .match-progress {
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+  padding-block: 0.6rem;
+}
+[data-theme="dates"] .match-progress dt, [data-theme="dates"] .match-progress dd { font-size: 0.82rem; }
+[data-theme="dates"] .match-progress span { height: 0.22rem; }
+[data-theme="dates"] .date-note { margin-block: 0.55rem 0; font-size: 0.75rem; }
+@media (max-width: 360px) {
+  [data-theme="scroll"] .story-content .stats > div { min-height: 7.5rem; }
+  .date-ticket > div { padding-inline: 0.65rem; }
+}
