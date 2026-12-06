@@ -22,10 +22,11 @@ function Stats({ items }: { items: [string, number][] }) {
 }
 
 type History = 'busy' | 'quiet' | 'early-pause'
-type Card = { title: string; content: ReactNode; ownsNavigation?: boolean; available?: boolean }
+type Card = { title: string; content: ReactNode; ownsNavigation?: boolean; available?: boolean; personal?: boolean }
 
 function App() {
   const [step, setStep] = useState(-1)
+  const [activityOnly, setActivityOnly] = useState(false)
   const [history, setHistory] = useState<History>('busy')
   const [nextEpisode, setNextEpisode] = useState('More museum dates. Fewer two-week pen pals.')
   const [headline, setHeadline] = useState<string>(eraHeadlines[0])
@@ -135,6 +136,7 @@ function App() {
     },
     {
       title: 'The Plot Twist',
+      personal: true,
       available: !quiet,
       ownsNavigation: true,
       content: <MemoryCard
@@ -151,6 +153,7 @@ function App() {
     },
     {
       title: 'The Side Quest',
+      personal: true,
       ownsNavigation: true,
       content: <MemoryCard
         heading="Some things outlast the date."
@@ -166,10 +169,12 @@ function App() {
     },
     {
       title: 'Your Dating Era',
+      personal: true,
       content: <DatingEra headline={headline} onChange={setHeadline} matchCount={matches.total} />,
     },
     {
       title: 'The Next Episode',
+      personal: true,
       content: <>
         <h1 tabIndex={-1}>{earlyPause ? `Your 90-day recap lasted ${elapsedDays} days.` : 'What comes next?'}</h1>
         <p>{earlyPause ? 'This demo dater chose to pause after meeting someone they want to keep seeing.' : 'Leave a line for your future self.'}</p>
@@ -186,7 +191,7 @@ function App() {
       </>,
     },
   ]
-  const visibleCards = cards.filter(({ available }) => available !== false)
+  const visibleCards = cards.filter(({ available, personal }) => available !== false && (!activityOnly || !personal))
   const card = visibleCards[step]
 
   return (
@@ -196,6 +201,17 @@ function App() {
         <>
           <h1 tabIndex={-1}>Hinge Rewind</h1>
           <p>A little rewind on your dating life lately.</p>
+          <fieldset className="recap-mode">
+            <legend>Recap format</legend>
+            <label>
+              <input type="radio" name="recap-mode" checked={!activityOnly} onChange={() => setActivityOnly(false)} />
+              Full recap
+            </label>
+            <label>
+              <input type="radio" name="recap-mode" checked={activityOnly} onChange={() => setActivityOnly(true)} />
+              Activity only
+            </label>
+          </fieldset>
           <nav aria-label="Demo options">
             <button type="button" onClick={() => startRecap('busy')}>Start the demo</button>
             <button type="button" onClick={() => startRecap('quiet')}>Preview a quiet stretch</button>
@@ -220,8 +236,8 @@ function App() {
       {step === visibleCards.length && (
         <>
           <h1 tabIndex={-1}>That’s a wrap.</h1>
-          {nextEpisode.trim() && <blockquote className="prompt-answer">“{nextEpisode.trim()}”</blockquote>}
-          {(keptMemories.plotTwist || keptMemories.sideQuest) && <p>Your memories are kept for this demo session.</p>}
+          {!activityOnly && nextEpisode.trim() && <blockquote className="prompt-answer">“{nextEpisode.trim()}”</blockquote>}
+          {!activityOnly && (keptMemories.plotTwist || keptMemories.sideQuest) && <p>Your memories are kept for this demo session.</p>}
           <button type="button" onClick={() => setStep(-1)}>Back to start</button>
         </>
       )}

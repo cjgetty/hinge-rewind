@@ -186,3 +186,29 @@ button:disabled {
   height: auto;
   border-radius: 0.5rem;
 }
+
+.recap-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+}
+
+.recap-mode legend {
+  padding: 0;
+  margin-block-end: 0.5rem;
+  font-weight: 600;
+}
+
+.recap-mode label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.recap-mode input {
+  accent-color: #1a1a1a;
+  margin: 0;
+}
