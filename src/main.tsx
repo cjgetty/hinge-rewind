@@ -11,6 +11,8 @@ import './style.css'
 
 import './mobile.css'
 import './editorial.css'
+import { RecapPass } from './RecapPass'
+import './creative.css'
 
 const demoSideQuest = 'The date ended. My dumpling ranking began.'
 
@@ -260,16 +262,7 @@ function App() {
       </header>
       {step === -1 && (
         <section className="entry">
-          <div className="cover-art" aria-hidden="true">
-            <span className="cover-orbit cover-orbit--outer" />
-            <span className="cover-orbit cover-orbit--inner" />
-            <span className="cover-stub cover-stub--back" />
-            <span className="cover-stub cover-stub--front">
-              <span className="cover-ticket-caption">RECAP PASS</span>
-              <span className="cover-ticket-number">{earlyPause ? '41' : '90'}<small> DAYS</small></span>
-            </span>
-            <span className="cover-spark">✦</span>
-          </div>
+          <RecapPass days={earlyPause ? 41 : 90} />
           <div className="entry-copy">
             <h1 tabIndex={-1}>Hinge<br />Rewind.</h1>
             <p>The likes, the lines, and the times you actually met.</p>

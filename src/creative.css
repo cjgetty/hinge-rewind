@@ -1,0 +1,35 @@
+
+.recap-pass { touch-action: pan-y pinch-zoom; }
+.recap-pass[data-live="true"] { cursor: grab; }
+.recap-pass[data-live="true"]:active { cursor: grabbing; }
+.pass-renderer, .pass-fallback { position: absolute; inset: 0; }
+.pass-fallback { display: grid; place-items: center; transition: opacity 240ms ease; }
+.pass-renderer { opacity: 0; transition: opacity 240ms ease; pointer-events: none; }
+.recap-pass[data-live="true"] .pass-renderer { opacity: 1; }
+.recap-pass[data-live="true"] .pass-fallback { opacity: 0; }
+.pass-canvas { width: 100%; height: 100%; display: block; }
+.pass-controls {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0.7rem 0.7rem;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.65rem;
+  color: #fffaf4;
+  font-size: 0.7rem;
+  font-weight: 650;
+}
+.pass-controls button {
+  min-height: 2.75rem;
+  border: 1px solid #f7ecff77;
+  padding: 0.4rem 0.7rem;
+  background: #2a173fdf;
+  color: #fffaf4;
+  font-size: 0.75rem;
+}
+.pass-controls button span { color: #e8efaa; font-size: 1rem; }
+.pass-controls button:focus-visible { outline-color: #fffaf4; }
+@media (prefers-reduced-motion: reduce) {
+  .pass-renderer, .pass-fallback { transition: none; }
+}
