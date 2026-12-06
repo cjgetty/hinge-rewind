@@ -1,0 +1,30 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #1a1a1a;
+  background: #fffefd;
+}
+
+body {
+  margin: 0;
+}
+
+.shell {
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  max-width: 36rem;
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: 2rem;
+}
+
+h1 {
+  margin: 0;
+  font: 400 clamp(3rem, 12vw, 5rem) / 0.95 Georgia, serif;
+}
+
+.label {
+  font-size: 0.875rem;
+  margin-block-end: 1.5rem;
+}
+
