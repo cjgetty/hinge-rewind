@@ -4,12 +4,13 @@ import { countActivity } from './activityTotals'
 import { demoActivity } from './demoActivity'
 import { countMatches, demoMatches } from './demoMatches'
 import { demoPromptLikes, demoPrompts, findTopPrompt } from './demoPrompts'
-import { demoMemory, PlotTwist } from './PlotTwist'
+import { demoMemory, MemoryCard } from './PlotTwist'
 import './style.css'
 
 const { events, startDay, endDayExclusive } = demoActivity
 const activity = countActivity(events, startDay, endDayExclusive)
 const matches = countMatches(demoMatches, startDay, endDayExclusive)
+const demoSideQuest = 'The date ended. My dumpling ranking began.'
 const topPrompt = findTopPrompt(demoPrompts, demoPromptLikes, startDay, endDayExclusive)
 
 function Stats({ items }: { items: [string, number][] }) {
@@ -27,7 +28,8 @@ type Card = { title: string; content: ReactNode; ownsNavigation?: boolean }
 function App() {
   const [step, setStep] = useState(-1)
   const [memory, setMemory] = useState(demoMemory)
-  const [keepMemory, setKeepMemory] = useState(false)
+  const [sideQuest, setSideQuest] = useState(demoSideQuest)
+  const [keptMemories, setKeptMemories] = useState({ plotTwist: false, sideQuest: false })
   const shell = useRef<HTMLElement>(null)
   const currentStep = useRef(step)
 
@@ -104,14 +106,30 @@ function App() {
     {
       title: 'The Plot Twist',
       ownsNavigation: true,
-      content: <PlotTwist
+      content: <MemoryCard
+        heading="Well, that was unexpected."
         memory={memory}
         onSave={setMemory}
         onBack={() => setStep(step - 1)}
-        onFinish={(keep) => {
-          setKeepMemory(keep)
+        onContinue={(keep) => {
+          setKeptMemories({ ...keptMemories, plotTwist: keep })
           if (!keep) setMemory(demoMemory)
-          setStep(cards.length)
+          setStep(step + 1)
+        }}
+      />,
+    },
+    {
+      title: 'The Side Quest',
+      ownsNavigation: true,
+      content: <MemoryCard
+        heading="Some things outlast the date."
+        memory={sideQuest}
+        onSave={setSideQuest}
+        onBack={() => setStep(step - 1)}
+        onContinue={(keep) => {
+          setKeptMemories({ ...keptMemories, sideQuest: keep })
+          if (!keep) setSideQuest(demoSideQuest)
+          setStep(step + 1)
         }}
       />,
     },
@@ -146,7 +164,7 @@ function App() {
       {step === cards.length && (
         <>
           <h1 tabIndex={-1}>That’s a wrap.</h1>
-          {keepMemory && <p>Your memory is saved for this demo session.</p>}
+          {(keptMemories.plotTwist || keptMemories.sideQuest) && <p>Your memories are kept for this demo session.</p>}
           <button type="button" onClick={() => setStep(-1)}>Back to start</button>
         </>
       )}
