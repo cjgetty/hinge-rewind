@@ -41,3 +41,43 @@
 @media (prefers-reduced-motion: reduce) {
   .photo-scene img, .recap-card:has(.photo-scene) .memory-slip { animation: none; }
 }
+
+.recap-card[data-theme="dates"] {
+  --wash: #dcc9ef;
+  background:
+    radial-gradient(ellipse at 95% -5%, #cbb4ed, #ede0f2 50%, transparent 78%),
+    linear-gradient(#eedff3, #fff3db 72%);
+}
+[data-theme="dates"] .story-content h1 { max-width: 14ch; text-wrap: balance; }
+[data-theme="dates"] .match-progress > div { animation: date-row 230ms ease both; }
+[data-theme="dates"] .match-progress span { transform-origin: left; animation: date-bar 280ms 65ms ease-out backwards; }
+.story-content .date-ticket {
+  position: relative;
+  margin: 0.9rem 0 0;
+  color: #392447;
+  background: #f9e4ba;
+  box-shadow: 0 0.4rem 0 #b78c8c35;
+  animation: ticket-open 380ms 290ms cubic-bezier(.18,.7,.2,1) both;
+}
+.date-ticket > div { display: flex; flex-direction: column; justify-content: center; }
+.date-ticket > div + div { background: #fbeaca; border-color: #99576170; }
+.story-content .date-ticket p { margin: 0 0 0.12rem; color: #654b53; font-size: 0.7rem; font-weight: 750; }
+.date-ticket dt { order: 2; font-size: 0.74rem; font-weight: 750; }
+.date-ticket dd { margin: 0; font: 400 clamp(2.6rem, 11vw, 4rem)/0.87 Georgia, serif; }
+.date-stamp dt, .date-stamp dd { color: #812e52; }
+.date-stamp dd { animation: ticket-stamp 220ms 575ms cubic-bezier(.22,.75,.44,1) both; }
+@keyframes date-row { from { opacity: 0; translate: -0.4rem 0; } }
+@keyframes date-bar { from { transform: scaleX(0); } }
+@keyframes ticket-open {
+  from { opacity: 0; clip-path: inset(0 0 100% 0 round 0.85rem); translate: 0 -0.4rem; }
+  to { opacity: 1; clip-path: inset(0 round 0.85rem); translate: 0 0; }
+}
+@keyframes ticket-stamp {
+  0% { opacity: 0; transform: rotate(-10deg) scale(1.35); }
+  70% { opacity: 1; transform: rotate(-3deg) scale(0.96); }
+  100% { transform: rotate(-3deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="dates"] .match-progress > div, [data-theme="dates"] .match-progress span,
+  .story-content .date-ticket, .date-stamp dd { animation: none; }
+}

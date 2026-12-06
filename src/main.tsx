@@ -89,8 +89,6 @@ function App() {
     ['Matches', matches.total],
     ['Conversations started', matches.milestones.started],
     ['Two-way conversations', matches.milestones.replied],
-    ['Dates you reported', matches.milestones.reportedDate],
-    ['You’d see them again', matches.milestones.wouldSeeAgain],
   ]
 
   const cards: Card[] = [
@@ -152,18 +150,25 @@ function App() {
       available: matches.milestones.reportedDate > 0,
       content: <>
         <h1 tabIndex={-1}>And then you put your phone down.</h1>
-        <div className="date-ticket" aria-hidden="true">
-          <div><span>WE MET</span><strong>{matches.milestones.reportedDate}</strong><span>DATES REPORTED</span></div>
-          <div><strong>{matches.milestones.wouldSeeAgain}</strong><span>I’D SEE THEM AGAIN</span></div>
-        </div>
         <dl className="match-progress">
-          {matchProgress.map(([label, count]) => (
-            <div key={label}>
+          {matchProgress.map(([label, count], index) => (
+            <div key={label} style={{ animationDelay: `${index * 85}ms` }}>
               <dt>{label}</dt>
               <dd>{count}</dd>
               <span aria-hidden="true" style={{ width: `${(count / (matches.total || 1)) * 100}%` }} />
             </div>
           ))}
+        </dl>
+        <dl className="date-ticket">
+          <div>
+            <p aria-hidden="true">We Met</p>
+            <dt>Dates reported</dt>
+            <dd>{matches.milestones.reportedDate}</dd>
+          </div>
+          <div className="date-stamp">
+            <dt>I’d see them again</dt>
+            <dd>{matches.milestones.wouldSeeAgain}</dd>
+          </div>
         </dl>
         <p className="date-note">Date counts come from this demo’s self-reported We Met responses.</p>
       </>,
