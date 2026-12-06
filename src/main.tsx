@@ -253,7 +253,6 @@ function App() {
       }
       if (Math.abs(x) < 12 || Math.abs(x) < Math.abs(y) * 1.5) return
       start.tracking = true
-      event.currentTarget.setPointerCapture(event.pointerId)
       event.currentTarget.dataset.dragging = 'true'
     }
     const drag = step === 0 && x > 0 ? x * 0.1 : x * 0.32
@@ -331,7 +330,6 @@ function App() {
           onPointerMove={moveGesture}
           onPointerUp={finishGesture}
           onPointerCancel={clearGesture}
-          onLostPointerCapture={clearGesture}
         >
           {card.backdrop && (
             <div className="photo-scene" aria-hidden="true">
