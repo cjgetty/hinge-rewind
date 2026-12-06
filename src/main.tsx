@@ -9,6 +9,8 @@ import { DatingEra, eraHeadlines } from './DatingEra'
 import { quietActivity, quietMatches, quietSideQuest } from './quietHistory'
 import './style.css'
 
+import './mobile.css'
+
 const demoSideQuest = 'The date ended. My dumpling ranking began.'
 
 function Stats({ items }: { items: [string, number][] }) {
@@ -22,11 +24,18 @@ function Stats({ items }: { items: [string, number][] }) {
 }
 
 type History = 'busy' | 'quiet' | 'early-pause'
+
+const histories: { id: History; label: string; description: string }[] = [
+  { id: 'busy', label: 'Busy stretch', description: 'The full 90-day story' },
+  { id: 'quiet', label: 'Quiet stretch', description: 'A shorter story with one match' },
+  { id: 'early-pause', label: 'Early pause', description: 'A chapter that ended after 41 days' },
+]
 type Card = { title: string; content: ReactNode; ownsNavigation?: boolean; available?: boolean; personal?: boolean }
 
 function App() {
   const [step, setStep] = useState(-1)
   const [activityOnly, setActivityOnly] = useState(false)
+  const [showSettings, setShowSettings] = useState(false)
   const [history, setHistory] = useState<History>('busy')
   const [nextEpisode, setNextEpisode] = useState('More museum dates. Fewer two-week pen pals.')
   const [headline, setHeadline] = useState<string>(eraHeadlines[0])
@@ -60,6 +69,7 @@ function App() {
 
   function startRecap(nextHistory: History) {
     setHistory(nextHistory)
+    setShowSettings(false)
     setHeadline(eraHeadlines[0])
     setMemory(demoMemory)
     setSideQuest(nextHistory === 'quiet' ? quietSideQuest : demoSideQuest)
@@ -195,32 +205,59 @@ function App() {
   const card = visibleCards[step]
 
   return (
-    <main className="shell" ref={shell}>
-      <p className="label">Independent portfolio prototype · fictional data</p>
+    <main className={`shell phone ${step === -1 ? 'phone--home' : ''}`} ref={shell}>
+      <header className="app-header">
+        <span className="app-name"><span className="rewind-mark" aria-hidden="true">↶</span> Rewind</span>
+        {step === -1 ? (
+          <button className="header-control" type="button" aria-expanded={showSettings} onClick={() => setShowSettings(!showSettings)}>
+            {showSettings ? 'Done' : 'Demo options'}
+          </button>
+        ) : (
+          <button className="header-control" type="button" onClick={() => setStep(-1)}>Close <span aria-hidden="true">×</span></button>
+        )}
+      </header>
       {step === -1 && (
-        <>
-          <h1 tabIndex={-1}>Hinge Rewind</h1>
-          <p>A little rewind on your dating life lately.</p>
-          <fieldset className="recap-mode">
-            <legend>Recap format</legend>
-            <label>
-              <input type="radio" name="recap-mode" checked={!activityOnly} onChange={() => setActivityOnly(false)} />
-              Full recap
-            </label>
-            <label>
-              <input type="radio" name="recap-mode" checked={activityOnly} onChange={() => setActivityOnly(true)} />
-              Activity only
-            </label>
-          </fieldset>
-          <nav aria-label="Demo options">
-            <button type="button" onClick={() => startRecap('busy')}>Start the demo</button>
-            <button type="button" onClick={() => startRecap('quiet')}>Preview a quiet stretch</button>
-            <button type="button" onClick={() => startRecap('early-pause')}>Preview an early pause</button>
-          </nav>
-        </>
+        <section className="entry">
+          <div className="cover-art" aria-hidden="true">
+            <span className="cover-orbit cover-orbit--outer" />
+            <span className="cover-orbit cover-orbit--inner" />
+            <span className="cover-stub cover-stub--back" />
+            <span className="cover-stub cover-stub--front"><span>↶</span></span>
+            <span className="cover-spark">✦</span>
+          </div>
+          <div className="entry-copy">
+            <h1 tabIndex={-1}>Hinge<br />Rewind.</h1>
+            <p>The likes, the lines, and the times you actually met.</p>
+          </div>
+          {showSettings && (
+            <div className="demo-options">
+              <fieldset>
+                <legend>Dating history</legend>
+                {histories.map(({ id, label, description }) => (
+                  <label className="history-option" key={id}>
+                    <input type="radio" name="history" checked={history === id} onChange={() => setHistory(id)} />
+                    <span><strong>{label}</strong><small>{description}</small></span>
+                  </label>
+                ))}
+              </fieldset>
+              <fieldset className="recap-mode">
+                <legend>Recap format</legend>
+                <label><input type="radio" name="recap-mode" checked={!activityOnly} onChange={() => setActivityOnly(false)} />Full recap</label>
+                <label><input type="radio" name="recap-mode" checked={activityOnly} onChange={() => setActivityOnly(true)} />Activity only</label>
+              </fieldset>
+            </div>
+          )}
+          <div className="entry-actions">
+            <button className="primary-action" type="button" onClick={() => startRecap(history)}>Start recap <span aria-hidden="true">→</span></button>
+            <p className="fine-print">Independent prototype · Fictional dating data</p>
+          </div>
+        </section>
       )}
       {card && (
         <section className="recap-card" key={card.title}>
+          <div className="story-track" aria-label={`Card ${step + 1} of ${visibleCards.length}`}>
+            {visibleCards.map(({ title }, index) => <span aria-hidden="true" data-seen={index <= step} key={title} />)}
+          </div>
           <p className="label">{step + 1} of {visibleCards.length} · {card.title}</p>
           {card.content}
           {!card.ownsNavigation && (
@@ -234,12 +271,12 @@ function App() {
         </section>
       )}
       {step === visibleCards.length && (
-        <>
+        <section className="recap-card ending">
           <h1 tabIndex={-1}>That’s a wrap.</h1>
           {!activityOnly && nextEpisode.trim() && <blockquote className="prompt-answer">“{nextEpisode.trim()}”</blockquote>}
           {!activityOnly && (keptMemories.plotTwist || keptMemories.sideQuest) && <p>Your memories are kept for this demo session.</p>}
-          <button type="button" onClick={() => setStep(-1)}>Back to start</button>
-        </>
+          <button className="primary-action" type="button" onClick={() => setStep(-1)}>Replay recap</button>
+        </section>
       )}
     </main>
   )

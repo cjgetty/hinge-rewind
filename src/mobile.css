@@ -1,0 +1,92 @@
+
+:root {
+  --ink: #241e29;
+  --paper: #fffaf3;
+  --purple: #301c43;
+  --accent: #e5ed9f;
+  --muted: #63596a;
+  color: var(--ink);
+  background: #e9e1eb;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.phone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-content: initial;
+  max-width: 30rem;
+  min-height: min(56rem, 100svh);
+  padding: 0;
+  background: var(--paper);
+}
+
+.app-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: max(0.75rem, env(safe-area-inset-top)) 1.35rem 0.65rem;
+}
+
+.app-name { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 750; }
+.rewind-mark { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--purple); color: var(--accent); }
+button.header-control { min-height: 44px; padding: 0.45rem 0.75rem; border: 0; color: inherit; background: transparent; font-size: 0.83rem; font-weight: 650; }
+button.header-control span { margin-inline-start: 0.25rem; font-size: 1.2em; }
+
+.entry { display: flex; flex: 1; flex-direction: column; padding: 0 1.35rem max(1rem, env(safe-area-inset-bottom)); }
+.cover-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  min-height: clamp(10rem, 34svh, 20rem);
+  border-radius: 1.35rem;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 55% 110%, #a76fba 2%, #664378 50%, #291838 92%);
+}
+.cover-orbit { position: absolute; width: 120%; aspect-ratio: 2.2; border: 1px solid #e8d8ef77; border-radius: 50%; transform: rotate(-24deg); }
+.cover-orbit--inner { width: 94%; transform: rotate(23deg); }
+.cover-stub { position: absolute; width: 43%; aspect-ratio: 1.43; border-radius: 0.75rem; }
+.cover-stub--back { background: #f6c5b9; transform: translate(-12%, -3%) rotate(-18deg); box-shadow: 0 0.7rem 2rem #1b102e44; }
+.cover-stub--front {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 0 50%, #67417d 0 8px, transparent 9px), radial-gradient(circle at 100% 50%, #604073 0 8px, transparent 9px), var(--accent);
+  transform: translate(15%, 4%) rotate(13deg);
+  box-shadow: 0 0.7rem 1.6rem #1b102e55;
+}
+.cover-stub--front span { color: var(--purple); font: 400 clamp(3rem, 12vw, 5.5rem)/1 Georgia, serif; }
+.cover-spark { position: absolute; top: 16%; right: 15%; font-size: 1.6rem; color: #f8eab2; }
+.entry-copy { padding: 1.4rem 0 0.8rem; }
+.entry-copy h1 { font-size: clamp(3.75rem, 12vw, 5.75rem); letter-spacing: -0.075em; line-height: 0.84; }
+.entry-copy p { max-width: 18rem; margin-block: 0.95rem 0.5rem; color: var(--muted); font-size: 1rem; line-height: 1.5; }
+.entry-actions { margin-top: auto; padding-top: 0.8rem; }
+button.primary-action { display: flex; align-items: center; justify-content: center; gap: 0.75rem; width: 100%; min-height: 3.4rem; background: var(--purple); color: #fffaf3; font-weight: 650; }
+.fine-print { margin: 0.75rem 0 0; color: var(--muted); text-align: center; font-size: 0.74rem; }
+
+.demo-options { padding: 1rem; margin-block-end: 0.5rem; border: 1px solid #ddd1de; border-radius: 1rem; background: #f5edf6; }
+.demo-options fieldset { padding: 0; border: 0; margin: 0; }
+.demo-options fieldset + fieldset { margin-top: 1rem; }
+.demo-options legend { padding: 0; margin-block-end: 0.4rem; font-weight: 700; font-size: 0.82rem; }
+.history-option { display: flex; align-items: center; gap: 0.65rem; padding: 0.5rem; border-radius: 0.6rem; font-size: 0.88rem; }
+.history-option:has(input:checked) { background: #fffaf3; }
+.history-option small { display: block; color: var(--muted); margin-block-start: 0.14rem; }
+.demo-options input { accent-color: var(--purple); }
+
+.recap-card { flex: 1; padding: 0.45rem 1.35rem max(1.5rem, env(safe-area-inset-bottom)); }
+.story-track { display: flex; gap: 0.23rem; }
+.story-track span { flex: 1; height: 0.23rem; background: #d8cddd; border-radius: 1rem; }
+.story-track span[data-seen="true"] { background: var(--purple); }
+.recap-card > .label { margin-block: 1.3rem 1.75rem; color: var(--muted); font-size: 0.75rem; font-weight: 700; }
+.recap-card h1 { letter-spacing: -0.06em; }
+.recap-card h1:focus { outline: none; }
+.recap-card .primary-action { margin-top: 1.5rem; }
+.ending { display: grid; align-content: center; }
+
+@media (min-width: 40rem) {
+  body { padding: 1.75rem; }
+  .phone { min-height: min(53rem, calc(100svh - 3.5rem)); border: 1px solid #fff9; border-radius: 2rem; box-shadow: 0 1.5rem 5rem #39234f2b; overflow: clip; }
+}
