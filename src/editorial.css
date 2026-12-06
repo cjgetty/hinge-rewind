@@ -198,3 +198,29 @@
 }
 .ending button.primary-action { background: #e8efaa; color: #332042; }
 .ending p, .ending blockquote { color: #f3e7f4; }
+
+.cover-art {
+  background:
+    repeating-radial-gradient(ellipse at 90% 120%, #ebdbf023 0 1px, transparent 2px 12px),
+    radial-gradient(ellipse at 30% 105%, #a671b8 0, #573367 54%, #271632 94%);
+}
+
+.cover-stub--front {
+  align-content: center;
+  gap: 0.25rem;
+  background-color: #e8efaa;
+}
+
+.cover-stub--front .cover-ticket-caption {
+  font: 750 clamp(0.46rem, 1.8vw, 0.7rem)/1 system-ui, sans-serif;
+  letter-spacing: 0.15em;
+}
+
+.cover-stub--front .cover-ticket-number {
+  font-size: clamp(2rem, 9vw, 3.85rem);
+  letter-spacing: -0.09em;
+}
+
+.cover-ticket-number small { font: 750 0.55rem/1 system-ui, sans-serif; letter-spacing: 0.06em; }
+.cover-stub--back { background: repeating-linear-gradient(140deg, #f7c9c0 0 7px, #f0b9b1 8px 9px); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

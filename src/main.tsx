@@ -264,12 +264,16 @@ function App() {
             <span className="cover-orbit cover-orbit--outer" />
             <span className="cover-orbit cover-orbit--inner" />
             <span className="cover-stub cover-stub--back" />
-            <span className="cover-stub cover-stub--front"><span>↶</span></span>
+            <span className="cover-stub cover-stub--front">
+              <span className="cover-ticket-caption">RECAP PASS</span>
+              <span className="cover-ticket-number">{earlyPause ? '41' : '90'}<small> DAYS</small></span>
+            </span>
             <span className="cover-spark">✦</span>
           </div>
           <div className="entry-copy">
             <h1 tabIndex={-1}>Hinge<br />Rewind.</h1>
             <p>The likes, the lines, and the times you actually met.</p>
+            <span className="sr-only">{earlyPause ? '41' : '90'}-day recap</span>
           </div>
           {showSettings && (
             <div className="demo-options">
