@@ -1,8 +1,10 @@
 import p5 from 'p5/core'
+import accessibility from 'p5/accessibility'
 import color from 'p5/color'
 import math from 'p5/math'
 import shape from 'p5/shape'
 
+accessibility(p5)
 color(p5)
 math(p5)
 shape(p5)

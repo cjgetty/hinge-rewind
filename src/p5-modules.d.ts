@@ -13,3 +13,7 @@ declare module 'p5/math' {
 declare module 'p5/shape' {
   export default function register(p5: typeof import('p5').default): void
 }
+
+declare module 'p5/accessibility' {
+  export default function register(p5: typeof import('p5').default): void
+}
