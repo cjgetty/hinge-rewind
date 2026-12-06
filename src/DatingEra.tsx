@@ -18,7 +18,10 @@ export function DatingEra({ headline, onChange, matchCount }: Props) {
   return (
     <>
       <h1 tabIndex={-1}>What era are you in?</h1>
-      <p>Pick the headline that feels like you, or write your own.</p>
+      <div className="era-poster" aria-hidden="true">
+        <span>MY DATING ERA</span>
+        <strong>{headline.trim() || eraHeadlines[0]}</strong>
+      </div>
       <div className="era-options" role="group" aria-label="Suggested era headlines">
         {eraHeadlines.map((suggestion) => (
           <button
@@ -66,12 +69,24 @@ function SharePreview({ headline, matchCount, onClose }: { headline: string; mat
     const context = canvas.current?.getContext('2d')
     if (!context) return
 
-    context.fillStyle = '#e2edb3'
+    context.fillStyle = '#332042'
     context.fillRect(0, 0, 720, 720)
-    context.fillStyle = '#1a1a1a'
-    context.font = '26px system-ui'
+    context.save()
+    context.translate(690, 660)
+    context.rotate(-0.35)
+    context.strokeStyle = '#e8efaa55'
+    context.lineWidth = 2
+    for (const radius of [90, 120, 150, 180]) {
+      context.beginPath()
+      context.ellipse(0, 0, radius * 1.6, radius, 0, 0, Math.PI * 2)
+      context.stroke()
+    }
+    context.restore()
+    context.fillStyle = '#e8efaa'
+    context.font = '600 24px system-ui'
     context.fillText('MY DATING ERA', 64, 100)
     context.fillRect(64, 140, 592, 2)
+    context.fillStyle = '#fffaf3'
     context.font = '60px Georgia'
 
     // Measure the same text that will be exported, including long words.
@@ -94,6 +109,7 @@ function SharePreview({ headline, matchCount, onClose }: { headline: string; mat
     const lineHeight = Math.min(70, 320 / lines.length)
     context.font = `${Math.min(60, lineHeight * 0.86)}px Georgia`
     lines.forEach((line, index) => context.fillText(line, 64, 224 + index * lineHeight))
+    context.fillStyle = '#e8efaa'
     context.font = '29px system-ui'
     if (includeMatches) context.fillText(matchLabel, 64, 593)
     context.font = '21px system-ui'

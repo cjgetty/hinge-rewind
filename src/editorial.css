@@ -108,3 +108,93 @@
   [data-theme="scroll"] .story-content .stats > div { min-height: 7.5rem; }
   .date-ticket > div { padding-inline: 0.65rem; }
 }
+
+.memory-slip {
+  position: relative;
+  margin: 1.65rem 0 1.45rem;
+  padding: 1.6rem 1.15rem 1.15rem;
+  border-radius: 0.35rem;
+  background: #f8dfd7;
+  color: #61283b;
+  box-shadow: 0 0.55rem 1.3rem #452b3821;
+  transform: rotate(-1.25deg);
+}
+.memory-slip::before {
+  content: '';
+  position: absolute;
+  top: -0.55rem;
+  left: calc(50% - 2rem);
+  width: 4rem;
+  height: 1.15rem;
+  background: #f2d091c9;
+  transform: rotate(7deg);
+}
+.memory-slip blockquote {
+  margin: 0;
+  font: italic 400 clamp(1.6rem, 7vw, 2.65rem)/1.13 Georgia, serif;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+[data-theme="quest"] .memory-slip {
+  background: #e6ecd4;
+  color: #384c36;
+  transform: rotate(1deg);
+}
+[data-theme="quest"] .memory-slip::before { background: #c6d3acc9; transform: rotate(-7deg); }
+
+.era-poster {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 0.5rem;
+  overflow: hidden;
+  margin: 1rem 0 0.75rem;
+  padding: 0.85rem 1rem 1rem;
+  border-radius: 0.9rem;
+  background: #332042;
+  color: #fffaf3;
+}
+.era-poster::after, .ending::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto -3.25rem -4.5rem auto;
+  width: 12rem;
+  aspect-ratio: 1.4;
+  border-radius: 50%;
+  background: repeating-radial-gradient(ellipse at center, #e8efaa66 0 1px, transparent 2px 8px);
+  transform: rotate(-20deg);
+}
+.era-poster > span { color: #e8efaa; font-size: 0.69rem; letter-spacing: 0.1em; font-weight: 750; }
+.era-poster > strong {
+  max-width: 17ch;
+  font: 400 clamp(1.45rem, 6.5vw, 2.45rem)/1 Georgia, serif;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+[data-theme="era"] .era-options { gap: 0.35rem; }
+[data-theme="era"] .era-options button { min-height: 2.65rem; padding: 0.4rem 0.65rem; font-size: 0.77rem; }
+.episode-note { border-top: 1px solid var(--line); padding-top: 1rem; }
+.episode-note label span { font-weight: 400; color: var(--muted); }
+.episode-note textarea { background: #fffaf3; }
+
+.ending {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 30% 15%, #624578, #332042 75%);
+  color: #fffaf3;
+}
+.ending-stamp {
+  display: grid;
+  place-items: center;
+  width: 3.8rem;
+  height: 3.8rem;
+  margin-block-end: 1rem;
+  border-radius: 50%;
+  background: #e8efaa;
+  color: #332042;
+  font: 400 3rem/1 Georgia, serif;
+}
+.ending button.primary-action { background: #e8efaa; color: #332042; }
+.ending p, .ending blockquote { color: #f3e7f4; }

@@ -211,8 +211,8 @@ function App() {
       content: <>
         <h1 tabIndex={-1}>{earlyPause ? `Your 90-day recap lasted ${elapsedDays} days.` : 'What comes next?'}</h1>
         <p>{earlyPause ? 'This demo dater chose to pause after meeting someone they want to keep seeing.' : 'Leave a line for your future self.'}</p>
-        <div className="memory-editor">
-          <label htmlFor="next-episode">Your closing line (optional)</label>
+        <div className="memory-editor episode-note">
+          <label htmlFor="next-episode">Your closing line <span>(optional)</span></label>
           <textarea
             id="next-episode"
             rows={3}
@@ -324,6 +324,7 @@ function App() {
       )}
       {step === visibleCards.length && (
         <section className="recap-card ending">
+          <span className="ending-stamp" aria-hidden="true">↶</span>
           <h1 tabIndex={-1}>That’s a wrap.</h1>
           {!activityOnly && nextEpisode.trim() && <blockquote className="prompt-answer">“{nextEpisode.trim()}”</blockquote>}
           {!activityOnly && (keptMemories.plotTwist || keptMemories.sideQuest) && <p>Your memories are kept for this demo session.</p>}

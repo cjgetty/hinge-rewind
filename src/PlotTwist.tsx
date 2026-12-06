@@ -27,8 +27,9 @@ export function MemoryCard({ heading, memory, onSave, onBack, onContinue }: Prop
       <h1 tabIndex={-1}>{heading}</h1>
       {draft === null ? (
         <>
-          <blockquote className="prompt-answer">“{memory}”</blockquote>
-          <p>A fictional moment you chose to remember.</p>
+          <figure className="memory-slip">
+            <blockquote>“{memory}”</blockquote>
+          </figure>
           <nav className="memory-nav" aria-label="Recap controls">
             <button className="primary-action" type="button" onClick={() => onContinue(true)}>Keep memory and continue</button>
             <div>
