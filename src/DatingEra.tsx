@@ -91,7 +91,8 @@ export function DatingEra({ headline, onChange, matchCount }: Props) {
           headline={headline.trim()}
           matchCount={matchCount}
           style={style}
-          artwork={frame}
+          artwork={artwork}
+          ready={Boolean(frame)}
           failed={failed}
           onStyle={setStyle}
           onRemix={() => setSeed((value) => value + 1)}
@@ -107,13 +108,14 @@ type SharePreviewProps = {
   matchCount: number
   style: PrintStyle
   artwork: PrintFrame | null
+  ready: boolean
   failed: boolean
   onStyle: (style: PrintStyle) => void
   onRemix: () => void
   onClose: () => void
 }
 
-function SharePreview({ headline, matchCount, style, artwork, failed, onStyle, onRemix, onClose }: SharePreviewProps) {
+function SharePreview({ headline, matchCount, style, artwork, ready, failed, onStyle, onRemix, onClose }: SharePreviewProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [includeMatches, setIncludeMatches] = useState(false)
@@ -221,7 +223,7 @@ function SharePreview({ headline, matchCount, style, artwork, failed, onStyle, o
               {option}
             </button>
           ))}
-          <button className="remix-button" type="button" disabled={!artwork} onClick={onRemix}><span aria-hidden="true">↻</span> Remix</button>
+          <button className="remix-button" type="button" disabled={!ready} onClick={onRemix}><span aria-hidden="true">↻</span> Remix</button>
         </div>
         <label className="print-stat">
         <input
@@ -240,7 +242,7 @@ function SharePreview({ headline, matchCount, style, artwork, failed, onStyle, o
         aria-label={includeMatches ? `${title}. ${matchLabel}.` : title}
       />
       </div>
-      <button className="primary-action" type="button" disabled={!artwork && !failed} onClick={download}>Download share card</button>
+      <button className="primary-action" type="button" disabled={!ready && !failed} onClick={download}>Download share card</button>
         {failed && <p role="status">The classic print is available to download.</p>}
         {downloadError && <p role="alert">The image couldn’t be saved. Try downloading it again.</p>}
       </div>
