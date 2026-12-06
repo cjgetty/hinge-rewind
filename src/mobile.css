@@ -11,10 +11,12 @@
 }
 
 .phone {
+  box-sizing: border-box;
   position: relative;
   display: flex;
   flex-direction: column;
-  align-content: initial;
+  margin-inline: auto;
+  container-type: inline-size;
   max-width: 30rem;
   min-height: min(56rem, 100svh);
   padding: 0;
@@ -61,7 +63,7 @@ button.header-control span { margin-inline-start: 0.25rem; font-size: 1.2em; }
 .cover-stub--front span { color: var(--purple); font: 400 clamp(3rem, 12vw, 5.5rem)/1 Georgia, serif; }
 .cover-spark { position: absolute; top: 16%; right: 15%; font-size: 1.6rem; color: #f8eab2; }
 .entry-copy { padding: 1.4rem 0 0.8rem; }
-.entry-copy h1 { font-size: clamp(3.75rem, 12vw, 5.75rem); letter-spacing: -0.075em; line-height: 0.84; }
+.entry-copy h1 { font-size: clamp(3.5rem, 14.5cqw, 5rem); letter-spacing: -0.075em; line-height: 0.84; }
 .entry-copy p { max-width: 18rem; margin-block: 0.95rem 0.5rem; color: var(--muted); font-size: 1rem; line-height: 1.5; }
 .entry-actions { margin-top: auto; padding-top: 0.8rem; }
 button.primary-action { display: flex; align-items: center; justify-content: center; gap: 0.75rem; width: 100%; min-height: 3.4rem; background: var(--purple); color: #fffaf3; font-weight: 650; }
@@ -80,7 +82,6 @@ button.primary-action { display: flex; align-items: center; justify-content: cen
 .story-track { display: flex; gap: 0.23rem; }
 .story-track span { flex: 1; height: 0.23rem; background: #d8cddd; border-radius: 1rem; }
 .story-track span[data-seen="true"] { background: var(--purple); }
-.recap-card > .label { margin-block: 1.3rem 1.75rem; color: var(--muted); font-size: 0.75rem; font-weight: 700; }
 .recap-card h1 { letter-spacing: -0.06em; }
 .recap-card h1:focus { outline: none; }
 .recap-card .primary-action { margin-top: 1.5rem; }
@@ -97,7 +98,7 @@ button.primary-action { display: flex; align-items: center; justify-content: cen
   --line: #cdb6d4;
   display: flex;
   flex-direction: column;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   background: radial-gradient(ellipse at 100% 5%, var(--wash), transparent 66%), var(--paper);
 }
 
@@ -128,7 +129,7 @@ button.primary-action { display: flex; align-items: center; justify-content: cen
   animation: card-enter 240ms ease-out both;
 }
 
-.story-content h1 { font-size: clamp(2.75rem, 10.7vw, 4.75rem); line-height: 0.94; }
+.story-content h1 { font-size: clamp(2.45rem, 10.7cqw, 3.75rem); line-height: 0.94; }
 .story-content h1 + p { margin-block: 0.85rem 1rem; }
 .story-content p { color: var(--muted); line-height: 1.5; }
 .story-content > button { align-self: flex-start; }
@@ -145,15 +146,6 @@ button.primary-action { display: flex; align-items: center; justify-content: cen
 }
 .story-content .stats dt { color: var(--muted); font-size: 0.84rem; line-height: 1.25; }
 .story-content .stats dd { color: var(--stamp); letter-spacing: -0.06em; font-size: clamp(2.35rem, 11vw, 4.25rem); }
-.story-content .prompt-answer {
-  margin-block: 1.3rem 0;
-  padding: 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  color: var(--stamp);
-  background: #fffaf3c9;
-  overflow-wrap: anywhere;
-}
 .story-content .match-progress {
   border-radius: 1rem;
   border: 1px solid var(--line);
@@ -195,7 +187,9 @@ button.quiet-action { background: transparent; color: var(--purple); border-colo
   inset: auto 0 0;
   width: min(100%, 30rem);
   max-width: none;
-  max-height: 92svh;
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+  overflow: auto;
   margin: auto auto 0;
   padding: 1.15rem 1.35rem max(1.15rem, env(safe-area-inset-bottom));
   border: 0;
@@ -203,6 +197,8 @@ button.quiet-action { background: transparent; color: var(--purple); border-colo
   color: var(--ink);
   background: var(--paper);
 }
+
+html:has(.share-sheet[open]) { overflow: hidden; }
 
 .share-sheet::backdrop { background: #281a35aa; }
 .share-sheet .share-preview { margin: 0; }

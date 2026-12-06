@@ -9,12 +9,8 @@ import { DatingEra, eraHeadlines } from './DatingEra'
 import { quietActivity, quietMatches, quietSideQuest } from './quietHistory'
 import './style.css'
 
-import './mobile.css'
-import './editorial.css'
 import { RecapPass } from './RecapPass'
 import { ActivityPrint } from './ActivityPrint'
-import './creative.css'
-import './scenes.css'
 
 const demoSideQuest = 'The date ended. My dumpling ranking began.'
 
@@ -259,7 +255,7 @@ function App() {
   }
 
   return (
-    <main className={`shell phone ${step === -1 ? 'phone--home' : ''}`} ref={shell}>
+    <main className="phone" ref={shell}>
       <header className="app-header">
         <span className="app-name"><span className="rewind-mark" aria-hidden="true">↶</span> Rewind</span>
         {step === -1 ? (
@@ -316,7 +312,7 @@ function App() {
               <img src={`${import.meta.env.BASE_URL}scenes/${card.backdrop}.jpg`} alt="" />
             </div>
           )}
-          <div className="story-track" aria-label={`Card ${step + 1} of ${visibleCards.length}`}>
+          <div className="story-track" role="progressbar" aria-label="Recap progress" aria-valuenow={step + 1} aria-valuemin={0} aria-valuemax={visibleCards.length}>
             {visibleCards.map(({ title }, index) => <span aria-hidden="true" data-seen={index <= step} key={title} />)}
           </div>
           <div className="card-caption">

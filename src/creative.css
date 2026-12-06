@@ -72,10 +72,7 @@ button.ink-toggle {
 }
 .ink-toggle span { margin-inline-end: 0.25rem; }
 .ink-panel { padding: 0.55rem; border-radius: 0.9rem; border: 1px solid #cdb6d4; background: #f4ebf5; }
-.ink-panel canvas { display: none; width: 100%; height: auto; border-radius: 0.55rem; }
-.ink-panel canvas[data-ready="true"] { display: block; animation: print-enter 240ms ease both; }
 .ink-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.18rem; margin-block-start: 0.4rem; }
 .ink-days button { background: transparent; color: #332042; border: 0; width: 100%; min-height: 2.65rem; padding: 0.25rem 0; font-size: 0.7rem; font-weight: 700; }
 .ink-days button[aria-pressed="true"] { background: #332042; color: #fffaf3; }
 .ink-panel p { margin: 0.35rem 0.4rem 0.25rem; font-size: 0.8rem; font-weight: 650; }
-@media (prefers-reduced-motion: reduce) { .ink-panel canvas[data-ready="true"] { animation: none; } }
