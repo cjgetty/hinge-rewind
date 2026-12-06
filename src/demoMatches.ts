@@ -2,12 +2,20 @@ type Match = {
   id: string
   day: string
   initialLike: 'sent' | 'received' | 'unknown'
+  firstMessageDay?: string
+  replyDay?: string
+  reportedDateDay?: string
+  followUp?: { day: string; wouldSeeAgain: boolean }
 }
 
 export const demoMatches: readonly Match[] = Array.from({ length: 32 }, (_, index) => ({
   id: `match-${index + 1}`,
   day: `2026-10-${String(index % 28 + 1).padStart(2, '0')}`,
   initialLike: index < 19 ? 'sent' : 'received',
+  firstMessageDay: index < 24 ? '2026-10-29' : undefined,
+  replyDay: index < 18 ? '2026-10-30' : undefined,
+  reportedDateDay: index < 5 ? '2026-11-07' : undefined,
+  followUp: index < 4 ? { day: '2026-11-08', wouldSeeAgain: index < 3 } : undefined,
 }))
 
 export function countMatches(
@@ -18,6 +26,8 @@ export function countMatches(
   const seen = new Set<string>()
   const breakdown = { sent: 0, received: 0, unknown: 0 }
 
+  const milestones = { started: 0, replied: 0, reportedDate: 0, wouldSeeAgain: 0 }
+
   for (const match of matches) {
     if (match.day < startDay || match.day >= endDayExclusive || seen.has(match.id)) {
       continue
@@ -25,7 +35,21 @@ export function countMatches(
 
     seen.add(match.id)
     breakdown[match.initialLike] += 1
+
+    const { firstMessageDay, replyDay, reportedDateDay, followUp } = match
+    if (!firstMessageDay || firstMessageDay < match.day || firstMessageDay >= endDayExclusive) continue
+    milestones.started += 1
+
+    if (!replyDay || replyDay < firstMessageDay || replyDay >= endDayExclusive) continue
+    milestones.replied += 1
+
+    if (!reportedDateDay || reportedDateDay < replyDay || reportedDateDay >= endDayExclusive) continue
+    milestones.reportedDate += 1
+
+    if (followUp?.wouldSeeAgain && followUp.day >= reportedDateDay && followUp.day < endDayExclusive) {
+      milestones.wouldSeeAgain += 1
+    }
   }
 
-  return { total: seen.size, ...breakdown }
+  return { total: seen.size, ...breakdown, milestones }
 }
