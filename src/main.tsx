@@ -5,6 +5,7 @@ import { demoActivity } from './demoActivity'
 import { countMatches, demoMatches } from './demoMatches'
 import { demoPromptLikes, demoPrompts, findTopPrompt } from './demoPrompts'
 import { demoMemory, MemoryCard } from './PlotTwist'
+import { DatingEra, eraHeadlines } from './DatingEra'
 import './style.css'
 
 const { events, startDay, endDayExclusive } = demoActivity
@@ -27,6 +28,7 @@ type Card = { title: string; content: ReactNode; ownsNavigation?: boolean }
 
 function App() {
   const [step, setStep] = useState(-1)
+  const [headline, setHeadline] = useState<string>(eraHeadlines[0])
   const [memory, setMemory] = useState(demoMemory)
   const [sideQuest, setSideQuest] = useState(demoSideQuest)
   const [keptMemories, setKeptMemories] = useState({ plotTwist: false, sideQuest: false })
@@ -133,6 +135,10 @@ function App() {
         }}
       />,
     },
+    {
+      title: 'Your Dating Era',
+      content: <DatingEra headline={headline} onChange={setHeadline} />,
+    },
   ]
 
   const card = cards[step]
@@ -156,7 +162,7 @@ function App() {
               <button type="button" onClick={() => setStep(step - 1)}>
                 {step === 0 ? 'Back to start' : 'Previous card'}
               </button>
-              <button type="button" onClick={() => setStep(step + 1)}>Next card</button>
+              <button type="button" onClick={() => setStep(step + 1)}>{step + 1 === cards.length ? 'Finish recap' : 'Next card'}</button>
             </nav>
           )}
         </section>

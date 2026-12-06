@@ -143,3 +143,29 @@ button:disabled {
   cursor: default;
   opacity: 0.5;
 }
+
+.era-options {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.era-options button[aria-pressed="false"] {
+  background: transparent;
+  color: inherit;
+}
+
+.memory-editor input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  color: inherit;
+  background: #fffefd;
+  font: inherit;
+}
+
+.recap-card > .memory-editor:last-of-type {
+  margin-block-end: 1.5rem;
+}
