@@ -71,3 +71,14 @@ nav {
   flex-wrap: wrap;
   gap: 0.75rem;
 }
+
+.prompt-answer {
+  margin: 1.5rem 0 0;
+  border-inline-start: 2px solid currentColor;
+  padding: 0.75rem 1rem;
+  font: italic 400 clamp(1.5rem, 6vw, 2.5rem) / 1.2 Georgia, serif;
+}
+
+.prompt-answer + p {
+  margin-block-end: 2rem;
+}
