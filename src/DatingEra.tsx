@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import type { PrintArtwork, PrintStyle } from './printArt'
+
+const printStyles: PrintStyle[] = ['Orbit', 'Halftone', 'Ticket']
 
 export const eraHeadlines = [
   'Your “let’s actually pick a day” era',
@@ -58,9 +61,36 @@ function SharePreview({ headline, matchCount, onClose }: { headline: string; mat
   const canvas = useRef<HTMLCanvasElement>(null)
   const [includeMatches, setIncludeMatches] = useState(false)
   const [downloadError, setDownloadError] = useState(false)
+  const [style, setStyle] = useState<PrintStyle>('Orbit')
+  const [seed, setSeed] = useState(1)
+  const [artwork, setArtwork] = useState<{ image: HTMLCanvasElement; style: PrintStyle } | null>(null)
+  const printer = useRef<PrintArtwork | null>(null)
+  const latestPrint = useRef({ style, seed })
   const title = headline || eraHeadlines[0]
   useEffect(() => {
     dialog.current?.showModal()
+  }, [])
+
+  useEffect(() => {
+    latestPrint.current = { style, seed }
+    printer.current?.draw(style, seed)
+  }, [style, seed])
+
+  useEffect(() => {
+    let active = true
+    void import('./printArt').then(({ createPrintArtwork }) => {
+      if (!active) return
+      const { style, seed } = latestPrint.current
+      printer.current = createPrintArtwork(style, seed, (image, renderedStyle) => {
+        const output = canvas.current
+        if (active && output) setArtwork({ image, style: renderedStyle })
+      })
+    }).catch(() => { /* The built-in layout remains available. */ })
+    return () => {
+      active = false
+      printer.current?.dispose()
+      printer.current = null
+    }
   }, [])
 
   const matchLabel = `${matchCount} ${matchCount === 1 ? 'match' : 'matches'}`
@@ -71,8 +101,11 @@ function SharePreview({ headline, matchCount, onClose }: { headline: string; mat
 
     context.fillStyle = '#332042'
     context.fillRect(0, 0, 720, 720)
-    context.save()
-    context.translate(690, 660)
+    if (artwork?.style === style) {
+      context.drawImage(artwork.image, 0, 0)
+    } else {
+      context.save()
+      context.translate(690, 660)
     context.rotate(-0.35)
     context.strokeStyle = '#e8efaa55'
     context.lineWidth = 2
@@ -81,7 +114,8 @@ function SharePreview({ headline, matchCount, onClose }: { headline: string; mat
       context.ellipse(0, 0, radius * 1.6, radius, 0, 0, Math.PI * 2)
       context.stroke()
     }
-    context.restore()
+      context.restore()
+    }
     context.fillStyle = '#e8efaa'
     context.font = '600 24px system-ui'
     context.fillText('MY DATING ERA', 64, 100)
@@ -114,7 +148,7 @@ function SharePreview({ headline, matchCount, onClose }: { headline: string; mat
     if (includeMatches) context.fillText(matchLabel, 64, 593)
     context.font = '21px system-ui'
     context.fillText('Hinge Rewind · Fictional demo', 64, 657)
-  }, [title, includeMatches, matchLabel])
+  }, [title, includeMatches, matchLabel, artwork, style])
 
   function download() {
     setDownloadError(false)
@@ -136,10 +170,18 @@ function SharePreview({ headline, matchCount, onClose }: { headline: string; mat
     <dialog ref={dialog} className="share-sheet" aria-labelledby="share-title" onClose={onClose}>
       <div className="share-preview">
         <header className="sheet-header">
-          <h2 id="share-title">Share card</h2>
+          <h2 id="share-title">Print Shop</h2>
           <button className="header-control" type="button" onClick={() => dialog.current?.close()}>Done</button>
         </header>
-      <label>
+        <div className="print-controls" role="group" aria-label="Print style">
+          {printStyles.map((option) => (
+            <button key={option} type="button" aria-pressed={style === option} onClick={() => setStyle(option)}>
+              {option}
+            </button>
+          ))}
+          <button className="remix-button" type="button" onClick={() => setSeed(seed + 1)}><span aria-hidden="true">↻</span> Remix</button>
+        </div>
+        <label className="print-stat">
         <input
           type="checkbox"
           checked={includeMatches}
@@ -147,6 +189,7 @@ function SharePreview({ headline, matchCount, onClose }: { headline: string; mat
         />
         Include match count
       </label>
+      <div className="print-preview">
       <canvas
         ref={canvas}
         width={720}
@@ -154,6 +197,7 @@ function SharePreview({ headline, matchCount, onClose }: { headline: string; mat
         role="img"
         aria-label={includeMatches ? `${title}. ${matchLabel}.` : title}
       />
+      </div>
       <button className="primary-action" type="button" onClick={download}>Download share card</button>
         {downloadError && <p role="alert">The image couldn’t be saved. Try downloading it again.</p>}
       </div>

@@ -33,3 +33,28 @@
 @media (prefers-reduced-motion: reduce) {
   .pass-renderer, .pass-fallback { transition: none; }
 }
+
+.print-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 0.33rem; }
+.print-controls button {
+  min-height: 2.35rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #c9bacd;
+  background: transparent;
+  color: #301c43;
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+.print-controls button[aria-pressed="true"] { background: #301c43; border-color: #301c43; color: #fffaf3; }
+.print-controls button.remix-button { margin-inline-start: auto; background: #e8efaa; border-color: #7c8849; }
+.remix-button span { display: inline-block; margin-inline-end: 0.13rem; }
+.remix-button:active span { transform: rotate(90deg); }
+.print-stat { display: flex; align-items: center; gap: 0.45rem; font-size: 0.82rem; }
+.print-stat input { accent-color: #301c43; }
+.print-preview canvas { box-shadow: 0 0.75rem 1.35rem #2a173f33; animation: print-enter 300ms ease both; }
+@keyframes print-enter {
+  from { opacity: 0.6; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .print-preview canvas { animation: none; }
+}
