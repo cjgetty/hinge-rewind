@@ -209,3 +209,11 @@ html:has(.share-sheet[open]) { overflow: hidden; }
 @media (min-width: 40rem) {
   .share-sheet { inset: 0; margin: auto; border-radius: 1.5rem; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .recap-card[data-theme] {
+    translate: var(--story-drag, 0) 0;
+    transition: translate 200ms ease-out;
+  }
+  .recap-card[data-dragging="true"] { transition: none; }
+}

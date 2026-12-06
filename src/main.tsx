@@ -45,7 +45,7 @@ function App() {
   const [keptMemories, setKeptMemories] = useState({ plotTwist: false, sideQuest: false })
   const shell = useRef<HTMLElement>(null)
   const currentStep = useRef(step)
-  const gestureStart = useRef<{ x: number; y: number } | null>(null)
+  const gestureStart = useRef<{ id: number; x: number; y: number; tracking: boolean } | null>(null)
 
   useEffect(() => {
     if (currentStep.current !== step) {
@@ -236,17 +236,41 @@ function App() {
   const card = visibleCards[step]
 
   function startGesture(event: PointerEvent<HTMLElement>) {
-    const target = event.target as HTMLElement
-    gestureStart.current = event.pointerType === 'touch' && !target.closest('button, input, textarea, label, canvas, nav')
-      ? { x: event.clientX, y: event.clientY }
-      : null
+    if (!event.isPrimary || event.pointerType !== 'touch' || card?.ownsNavigation) return
+    if ((event.target as Element).closest('button, input, textarea, label, dialog, nav')) return
+    gestureStart.current = { id: event.pointerId, x: event.clientX, y: event.clientY, tracking: false }
+  }
+
+  function moveGesture(event: PointerEvent<HTMLElement>) {
+    const start = gestureStart.current
+    if (start?.id !== event.pointerId) return
+    const x = event.clientX - start.x
+    const y = event.clientY - start.y
+    if (!start.tracking) {
+      if (Math.abs(y) > 12 && Math.abs(y) > Math.abs(x)) {
+        gestureStart.current = null
+        return
+      }
+      if (Math.abs(x) < 12 || Math.abs(x) < Math.abs(y) * 1.5) return
+      start.tracking = true
+      event.currentTarget.setPointerCapture(event.pointerId)
+      event.currentTarget.dataset.dragging = 'true'
+    }
+    const drag = step === 0 && x > 0 ? x * 0.1 : x * 0.32
+    event.currentTarget.style.setProperty('--story-drag', `${Math.max(-62, Math.min(62, drag))}px`)
+  }
+
+  function clearGesture(event: PointerEvent<HTMLElement>) {
+    if (gestureStart.current?.id !== event.pointerId) return
+    gestureStart.current = null
+    delete event.currentTarget.dataset.dragging
+    event.currentTarget.style.removeProperty('--story-drag')
   }
 
   function finishGesture(event: PointerEvent<HTMLElement>) {
     const start = gestureStart.current
-    gestureStart.current = null
-    if (!start || card?.ownsNavigation) return
-
+    if (start?.id !== event.pointerId) return
+    clearGesture(event)
     const x = event.clientX - start.x
     const y = event.clientY - start.y
     if (Math.abs(x) < 60 || Math.abs(x) < Math.abs(y) * 1.5) return
@@ -304,8 +328,10 @@ function App() {
           data-theme={card.theme}
           key={card.title}
           onPointerDown={startGesture}
+          onPointerMove={moveGesture}
           onPointerUp={finishGesture}
-          onPointerCancel={() => { gestureStart.current = null }}
+          onPointerCancel={clearGesture}
+          onLostPointerCapture={clearGesture}
         >
           {card.backdrop && (
             <div className="photo-scene" aria-hidden="true">
