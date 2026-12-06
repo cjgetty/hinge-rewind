@@ -12,6 +12,7 @@ import './style.css'
 import './mobile.css'
 import './editorial.css'
 import { RecapPass } from './RecapPass'
+import { ActivityPrint } from './ActivityPrint'
 import './creative.css'
 
 const demoSideQuest = 'The date ended. My dumpling ranking began.'
@@ -99,6 +100,7 @@ function App() {
         <h1 tabIndex={-1}>{quiet ? 'A quieter stretch.' : 'Your thumb had opinions.'}</h1>
         <Stats items={ [['Profiles passed', activity.pass], ['Likes sent', activity.like_sent]] } />
         {peakTime && <p className="peak-time"><span aria-hidden="true">◷</span><span><small>Peak liking time</small><strong>{peakTime}</strong></span></p>}
+        {activity.like_sent > 0 && <ActivityPrint counts={activity.likesByWeekday} />}
       </>,
     },
     {

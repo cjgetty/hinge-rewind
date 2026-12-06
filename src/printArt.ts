@@ -110,3 +110,64 @@ export function createPrintArtwork(
     },
   }
 }
+
+export type ActivityArtwork = {
+  draw: (counts: readonly number[], selected: number) => void
+  dispose: () => void
+}
+
+export function createActivityArtwork(
+  display: HTMLCanvasElement,
+  initialCounts: readonly number[],
+  initialSelected: number,
+  onDraw: () => void,
+): ActivityArtwork {
+  const canvas = document.createElement('canvas')
+  const mount = document.createElement('div')
+  let counts = initialCounts
+  let selected = initialSelected
+  let ready = false
+
+  const sketch = new p5((p) => {
+    p.setup = () => {
+      p.pixelDensity(1)
+      p.createCanvas(630, 168, canvas)
+      p.noLoop()
+      ready = true
+    }
+
+    p.draw = () => {
+      p.randomSeed(29)
+      p.background('#322042')
+      p.noStroke()
+      p.fill('#4d345e')
+      p.rect(selected * 90 + 4, 4, 82, 160, 12)
+
+      counts.forEach((count, day) => {
+        const marks = Math.min(count, 32)
+        const columns = Math.min(5, Math.max(1, marks))
+        const rows = Math.ceil(marks / columns)
+        p.fill(day === selected ? '#ebf2a8' : '#b994c7')
+        for (let index = 0; index < marks; index++) {
+          const x = day * 90 + 45 + (index % columns - (columns - 1) / 2) * 12 + p.random(-2, 2)
+          const y = 84 + (Math.floor(index / columns) - (rows - 1) / 2) * 15 + p.random(-3, 3)
+          p.ellipse(x, y, p.random(4, 7), p.random(10, 18))
+        }
+      })
+
+      display.getContext('2d')?.drawImage(canvas, 0, 0)
+      onDraw()
+    }
+  }, mount)
+
+  return {
+    draw(nextCounts, day) {
+      counts = nextCounts
+      selected = day
+      if (ready) void sketch.redraw()
+    },
+    dispose() {
+      void sketch.remove()
+    },
+  }
+}
