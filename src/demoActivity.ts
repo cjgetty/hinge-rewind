@@ -2,6 +2,7 @@ export type ActivityEvent = {
   id: string
   kind: 'pass' | 'like_sent'
   day: string
+  hour?: number
 }
 
 function createEvents(
@@ -15,6 +16,7 @@ function createEvents(
   return Array.from({ length: count }, (_, index) => ({
     id: `${kind}-${index + 1}`,
     kind,
+    hour: kind === 'like_sent' ? (index % 7 === 5 ? 21 : 17 + index % 5) : undefined,
     day: new Date(firstDate + (index % span) * 86_400_000)
       .toISOString()
       .slice(0, 10),

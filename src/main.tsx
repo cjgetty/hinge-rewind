@@ -46,6 +46,11 @@ function App() {
   const startDay = earlyPause ? '2026-10-01' : demoActivity.startDay
   const endDayExclusive = earlyPause ? '2026-11-11' : demoActivity.endDayExclusive
   const activity = countActivity(demoActivity.events, startDay, endDayExclusive)
+  const peakTime = activity.peakTime && new Intl.DateTimeFormat('en-US', {
+    weekday: 'long',
+    hour: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(2026, 0, 4 + activity.peakTime.weekday, activity.peakTime.hour)))
   const matches = countMatches(demoMatches, startDay, endDayExclusive)
   const topPrompt = findTopPrompt(demoPrompts, demoPromptLikes, startDay, endDayExclusive)
   const elapsedDays = (Date.parse(endDayExclusive) - Date.parse(startDay)) / 86_400_000
@@ -74,6 +79,7 @@ function App() {
       content: <>
         <h1 tabIndex={-1}>Your thumb had opinions.</h1>
         <Stats items={ [['Profiles passed', activity.pass], ['Likes sent', activity.like_sent]] } />
+        {peakTime && <p>{peakTime} was your busiest time for sending likes.</p>}
       </>,
     },
     {
