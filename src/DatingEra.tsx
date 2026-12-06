@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react'
+
 export const eraHeadlines = [
   'Your “let’s actually pick a day” era',
   'Best Use of a Tuesday',
@@ -5,11 +7,14 @@ export const eraHeadlines = [
 ] as const
 
 type Props = {
+  matchCount: number
   headline: string
   onChange: (headline: string) => void
 }
 
-export function DatingEra({ headline, onChange }: Props) {
+export function DatingEra({ headline, onChange, matchCount }: Props) {
+  const [showPreview, setShowPreview] = useState(false)
+
   return (
     <>
       <h1 tabIndex={-1}>What era are you in?</h1>
@@ -35,6 +40,94 @@ export function DatingEra({ headline, onChange }: Props) {
           maxLength={72}
         />
       </div>
+      <button type="button" aria-expanded={showPreview} onClick={() => setShowPreview(!showPreview)}>
+        {showPreview ? 'Hide share preview' : 'Preview share card'}
+      </button>
+      {showPreview && <SharePreview headline={headline.trim()} matchCount={matchCount} />}
     </>
+  )
+}
+
+function SharePreview({ headline, matchCount }: { headline: string; matchCount: number }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const [includeMatches, setIncludeMatches] = useState(false)
+  const [downloadError, setDownloadError] = useState(false)
+  const title = headline || eraHeadlines[0]
+  const matchLabel = `${matchCount} ${matchCount === 1 ? 'match' : 'matches'}`
+
+  useEffect(() => {
+    const context = canvas.current?.getContext('2d')
+    if (!context) return
+
+    context.fillStyle = '#e2edb3'
+    context.fillRect(0, 0, 720, 720)
+    context.fillStyle = '#1a1a1a'
+    context.font = '26px system-ui'
+    context.fillText('MY DATING ERA', 64, 100)
+    context.fillRect(64, 140, 592, 2)
+    context.font = '60px Georgia'
+
+    // Measure the same text that will be exported, including long words.
+    const lines: string[] = ['']
+    for (const word of title.split(/\s+/u)) {
+      const last = lines.length - 1
+      const next = lines[last] ? `${lines[last]} ${word}` : word
+      if (context.measureText(next).width <= 592) {
+        lines[last] = next
+      } else {
+        if (lines[last]) lines.push('')
+        for (const character of word) {
+          const line = lines.length - 1
+          if (context.measureText(lines[line] + character).width > 592) lines.push('')
+          lines[lines.length - 1] += character
+        }
+      }
+    }
+
+    const lineHeight = Math.min(70, 320 / lines.length)
+    context.font = `${Math.min(60, lineHeight * 0.86)}px Georgia`
+    lines.forEach((line, index) => context.fillText(line, 64, 224 + index * lineHeight))
+    context.font = '29px system-ui'
+    if (includeMatches) context.fillText(matchLabel, 64, 593)
+    context.font = '21px system-ui'
+    context.fillText('Hinge Rewind · Fictional demo', 64, 657)
+  }, [title, includeMatches, matchLabel])
+
+  function download() {
+    setDownloadError(false)
+    canvas.current?.toBlob((image) => {
+      if (!image) {
+        setDownloadError(true)
+        return
+      }
+      const url = URL.createObjectURL(image)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'hinge-rewind-dating-era.png'
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    }, 'image/png')
+  }
+
+  return (
+    <div className="share-preview">
+      <label>
+        <input
+          type="checkbox"
+          checked={includeMatches}
+          onChange={(event) => setIncludeMatches(event.target.checked)}
+        />
+        Include match count
+      </label>
+      <canvas
+        ref={canvas}
+        width={720}
+        height={720}
+        role="img"
+        aria-label={includeMatches ? `${title}. ${matchLabel}.` : title}
+      />
+      <button type="button" onClick={download}>Download share card</button>
+      {downloadError && <p role="alert">The image couldn’t be saved. Try downloading it again.</p>}
+    </div>
   )
 }

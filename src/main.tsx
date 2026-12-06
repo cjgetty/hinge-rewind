@@ -137,7 +137,7 @@ function App() {
     },
     {
       title: 'Your Dating Era',
-      content: <DatingEra headline={headline} onChange={setHeadline} />,
+      content: <DatingEra headline={headline} onChange={setHeadline} matchCount={matches.total} />,
     },
   ]
 
