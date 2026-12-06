@@ -12,7 +12,6 @@ const { events, startDay, endDayExclusive } = demoActivity
 const activity = countActivity(events, startDay, endDayExclusive)
 const matches = countMatches(demoMatches, startDay, endDayExclusive)
 const demoSideQuest = 'The date ended. My dumpling ranking began.'
-const topPrompt = findTopPrompt(demoPrompts, demoPromptLikes, startDay, endDayExclusive)
 
 function Stats({ items }: { items: [string, number][] }) {
   return (
@@ -28,6 +27,8 @@ type Card = { title: string; content: ReactNode; ownsNavigation?: boolean }
 
 function App() {
   const [step, setStep] = useState(-1)
+  const [earlyPause, setEarlyPause] = useState(false)
+  const [nextEpisode, setNextEpisode] = useState('More museum dates. Fewer two-week pen pals.')
   const [headline, setHeadline] = useState<string>(eraHeadlines[0])
   const [memory, setMemory] = useState(demoMemory)
   const [sideQuest, setSideQuest] = useState(demoSideQuest)
@@ -41,6 +42,23 @@ function App() {
       currentStep.current = step
     }
   }, [step])
+
+  const startDay = earlyPause ? '2026-10-01' : demoActivity.startDay
+  const endDayExclusive = earlyPause ? '2026-11-11' : demoActivity.endDayExclusive
+  const activity = countActivity(demoActivity.events, startDay, endDayExclusive)
+  const matches = countMatches(demoMatches, startDay, endDayExclusive)
+  const topPrompt = findTopPrompt(demoPrompts, demoPromptLikes, startDay, endDayExclusive)
+  const elapsedDays = (Date.parse(endDayExclusive) - Date.parse(startDay)) / 86_400_000
+
+  function startRecap(paused: boolean) {
+    setEarlyPause(paused)
+    setHeadline(eraHeadlines[0])
+    setMemory(demoMemory)
+    setSideQuest(demoSideQuest)
+    setKeptMemories({ plotTwist: false, sideQuest: false })
+    setNextEpisode('More museum dates. Fewer two-week pen pals.')
+    setStep(0)
+  }
 
   const matchProgress: [string, number][] = [
     ['Matches', matches.total],
@@ -139,6 +157,23 @@ function App() {
       title: 'Your Dating Era',
       content: <DatingEra headline={headline} onChange={setHeadline} matchCount={matches.total} />,
     },
+    {
+      title: 'The Next Episode',
+      content: <>
+        <h1 tabIndex={-1}>{earlyPause ? `Your 90-day recap lasted ${elapsedDays} days.` : 'What comes next?'}</h1>
+        <p>{earlyPause ? 'This demo dater chose to pause after meeting someone they want to keep seeing.' : 'Leave a line for your future self.'}</p>
+        <div className="memory-editor">
+          <label htmlFor="next-episode">Your closing line (optional)</label>
+          <textarea
+            id="next-episode"
+            rows={3}
+            maxLength={180}
+            value={nextEpisode}
+            onChange={(event) => setNextEpisode(event.target.value)}
+          />
+        </div>
+      </>,
+    },
   ]
 
   const card = cards[step]
@@ -150,7 +185,10 @@ function App() {
         <>
           <h1 tabIndex={-1}>Hinge Rewind</h1>
           <p>A little rewind on your dating life lately.</p>
-          <button type="button" onClick={() => setStep(0)}>Start the demo</button>
+          <nav aria-label="Demo options">
+            <button type="button" onClick={() => startRecap(false)}>Start the demo</button>
+            <button type="button" onClick={() => startRecap(true)}>Preview an early pause</button>
+          </nav>
         </>
       )}
       {card && (
@@ -170,6 +208,7 @@ function App() {
       {step === cards.length && (
         <>
           <h1 tabIndex={-1}>That’s a wrap.</h1>
+          {nextEpisode.trim() && <blockquote className="prompt-answer">“{nextEpisode.trim()}”</blockquote>}
           {(keptMemories.plotTwist || keptMemories.sideQuest) && <p>Your memories are kept for this demo session.</p>}
           <button type="button" onClick={() => setStep(-1)}>Back to start</button>
         </>
