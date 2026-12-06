@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type PointerEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import { countActivity } from './activityTotals'
 import { demoActivity } from './demoActivity'
@@ -30,7 +30,7 @@ const histories: { id: History; label: string; description: string }[] = [
   { id: 'quiet', label: 'Quiet stretch', description: 'A shorter story with one match' },
   { id: 'early-pause', label: 'Early pause', description: 'A chapter that ended after 41 days' },
 ]
-type Card = { title: string; content: ReactNode; ownsNavigation?: boolean; available?: boolean; personal?: boolean }
+type Card = { title: string; theme: string; content: ReactNode; ownsNavigation?: boolean; available?: boolean; personal?: boolean }
 
 function App() {
   const [step, setStep] = useState(-1)
@@ -44,6 +44,7 @@ function App() {
   const [keptMemories, setKeptMemories] = useState({ plotTwist: false, sideQuest: false })
   const shell = useRef<HTMLElement>(null)
   const currentStep = useRef(step)
+  const gestureStart = useRef<{ x: number; y: number } | null>(null)
 
   useEffect(() => {
     if (currentStep.current !== step) {
@@ -89,6 +90,7 @@ function App() {
   const cards: Card[] = [
     {
       title: 'The Great Scroll',
+      theme: 'scroll',
       content: <>
         <h1 tabIndex={-1}>{quiet ? 'A quieter stretch.' : 'Your thumb had opinions.'}</h1>
         <Stats items={ [['Profiles passed', activity.pass], ['Likes sent', activity.like_sent]] } />
@@ -97,6 +99,7 @@ function App() {
     },
     {
       title: 'The Double Take',
+      theme: 'matches',
       content: <>
         <h1 tabIndex={-1}>{matches.total} {matches.total === 1 ? 'match' : 'matches'}.</h1>
         <p>You sent the first like on {matches.sent}.</p>
@@ -109,6 +112,7 @@ function App() {
     },
     ...(topPrompt ? [{
       title: 'You Had Me at…',
+      theme: 'prompt',
       content: <>
         <h1 tabIndex={-1}>Your most-liked prompt.</h1>
         <blockquote className="prompt-answer">“{topPrompt.answer}”</blockquote>
@@ -117,6 +121,7 @@ function App() {
     }] : []),
     {
       title: 'Someone Said Hi',
+      theme: 'chat',
       available: matches.milestones.started > 0,
       content: <>
         <h1 tabIndex={-1}>Someone broke the ice.</h1>
@@ -129,6 +134,7 @@ function App() {
     },
     {
       title: 'From Like to Real Life',
+      theme: 'dates',
       available: matches.milestones.reportedDate > 0,
       content: <>
         <h1 tabIndex={-1}>And then you put your phone down.</h1>
@@ -146,6 +152,7 @@ function App() {
     },
     {
       title: 'The Plot Twist',
+      theme: 'twist',
       personal: true,
       available: !quiet,
       ownsNavigation: true,
@@ -163,6 +170,7 @@ function App() {
     },
     {
       title: 'The Side Quest',
+      theme: 'quest',
       personal: true,
       ownsNavigation: true,
       content: <MemoryCard
@@ -179,11 +187,13 @@ function App() {
     },
     {
       title: 'Your Dating Era',
+      theme: 'era',
       personal: true,
       content: <DatingEra headline={headline} onChange={setHeadline} matchCount={matches.total} />,
     },
     {
       title: 'The Next Episode',
+      theme: 'episode',
       personal: true,
       content: <>
         <h1 tabIndex={-1}>{earlyPause ? `Your 90-day recap lasted ${elapsedDays} days.` : 'What comes next?'}</h1>
@@ -203,6 +213,25 @@ function App() {
   ]
   const visibleCards = cards.filter(({ available, personal }) => available !== false && (!activityOnly || !personal))
   const card = visibleCards[step]
+
+  function startGesture(event: PointerEvent<HTMLElement>) {
+    const target = event.target as HTMLElement
+    gestureStart.current = event.pointerType === 'touch' && !target.closest('button, input, textarea, label, canvas, nav')
+      ? { x: event.clientX, y: event.clientY }
+      : null
+  }
+
+  function finishGesture(event: PointerEvent<HTMLElement>) {
+    const start = gestureStart.current
+    gestureStart.current = null
+    if (!start || card?.ownsNavigation) return
+
+    const x = event.clientX - start.x
+    const y = event.clientY - start.y
+    if (Math.abs(x) < 60 || Math.abs(x) < Math.abs(y) * 1.5) return
+    if (x < 0) setStep(step + 1)
+    if (x > 0 && step > 0) setStep(step - 1)
+  }
 
   return (
     <main className={`shell phone ${step === -1 ? 'phone--home' : ''}`} ref={shell}>
@@ -254,18 +283,28 @@ function App() {
         </section>
       )}
       {card && (
-        <section className="recap-card" key={card.title}>
+        <section
+          className="recap-card"
+          data-theme={card.theme}
+          key={card.title}
+          onPointerDown={startGesture}
+          onPointerUp={finishGesture}
+          onPointerCancel={() => { gestureStart.current = null }}
+        >
           <div className="story-track" aria-label={`Card ${step + 1} of ${visibleCards.length}`}>
             {visibleCards.map(({ title }, index) => <span aria-hidden="true" data-seen={index <= step} key={title} />)}
           </div>
-          <p className="label">{step + 1} of {visibleCards.length} · {card.title}</p>
-          {card.content}
+          <div className="card-caption">
+            <p className="label">{card.title}</p>
+            <span>{step + 1} / {visibleCards.length}</span>
+          </div>
+          <div className="story-content">{card.content}</div>
           {!card.ownsNavigation && (
-            <nav aria-label="Recap controls">
-              <button type="button" onClick={() => setStep(step - 1)}>
+            <nav className="story-actions" aria-label="Recap controls">
+              <button className="quiet-action" type="button" onClick={() => setStep(step - 1)}>
                 {step === 0 ? 'Back to start' : 'Previous card'}
               </button>
-              <button type="button" onClick={() => setStep(step + 1)}>{step + 1 === visibleCards.length ? 'Finish recap' : 'Next card'}</button>
+              <button className="primary-action" type="button" onClick={() => setStep(step + 1)}>{step + 1 === visibleCards.length ? 'Finish recap' : 'Next card'} <span aria-hidden="true">→</span></button>
             </nav>
           )}
         </section>
