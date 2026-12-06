@@ -48,7 +48,8 @@ function App() {
 
   useEffect(() => {
     if (currentStep.current !== step) {
-      shell.current?.querySelector('h1')?.focus()
+      window.scrollTo(0, 0)
+      shell.current?.querySelector('h1')?.focus({ preventScroll: true })
       currentStep.current = step
     }
   }, [step])

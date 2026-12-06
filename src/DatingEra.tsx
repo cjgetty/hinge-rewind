@@ -43,16 +43,23 @@ export function DatingEra({ headline, onChange, matchCount }: Props) {
       <button type="button" aria-expanded={showPreview} onClick={() => setShowPreview(!showPreview)}>
         {showPreview ? 'Hide share preview' : 'Preview share card'}
       </button>
-      {showPreview && <SharePreview headline={headline.trim()} matchCount={matchCount} />}
+      {showPreview && (
+        <SharePreview headline={headline.trim()} matchCount={matchCount} onClose={() => setShowPreview(false)} />
+      )}
     </>
   )
 }
 
-function SharePreview({ headline, matchCount }: { headline: string; matchCount: number }) {
+function SharePreview({ headline, matchCount, onClose }: { headline: string; matchCount: number; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [includeMatches, setIncludeMatches] = useState(false)
   const [downloadError, setDownloadError] = useState(false)
   const title = headline || eraHeadlines[0]
+  useEffect(() => {
+    dialog.current?.showModal()
+  }, [])
+
   const matchLabel = `${matchCount} ${matchCount === 1 ? 'match' : 'matches'}`
 
   useEffect(() => {
@@ -110,7 +117,12 @@ function SharePreview({ headline, matchCount }: { headline: string; matchCount: 
   }
 
   return (
-    <div className="share-preview">
+    <dialog ref={dialog} className="share-sheet" aria-labelledby="share-title" onClose={onClose}>
+      <div className="share-preview">
+        <header className="sheet-header">
+          <h2 id="share-title">Share card</h2>
+          <button className="header-control" type="button" onClick={() => dialog.current?.close()}>Done</button>
+        </header>
       <label>
         <input
           type="checkbox"
@@ -126,8 +138,9 @@ function SharePreview({ headline, matchCount }: { headline: string; matchCount: 
         role="img"
         aria-label={includeMatches ? `${title}. ${matchLabel}.` : title}
       />
-      <button type="button" onClick={download}>Download share card</button>
-      {downloadError && <p role="alert">The image couldn’t be saved. Try downloading it again.</p>}
-    </div>
+      <button className="primary-action" type="button" onClick={download}>Download share card</button>
+        {downloadError && <p role="alert">The image couldn’t be saved. Try downloading it again.</p>}
+      </div>
+    </dialog>
   )
 }

@@ -29,11 +29,13 @@ export function MemoryCard({ heading, memory, onSave, onBack, onContinue }: Prop
         <>
           <blockquote className="prompt-answer">“{memory}”</blockquote>
           <p>A fictional moment you chose to remember.</p>
-          <nav aria-label="Recap controls">
-            <button type="button" onClick={onBack}>Previous card</button>
-            <button type="button" onClick={() => setDraft(memory)}>Edit memory</button>
-            <button type="button" onClick={() => onContinue(true)}>Keep memory and continue</button>
-            <button type="button" onClick={() => onContinue(false)}>Skip memory</button>
+          <nav className="memory-nav" aria-label="Recap controls">
+            <button className="primary-action" type="button" onClick={() => onContinue(true)}>Keep memory and continue</button>
+            <div>
+              <button className="header-control" type="button" onClick={onBack}>Previous card</button>
+              <button className="header-control" type="button" onClick={() => setDraft(memory)}>Edit memory</button>
+              <button className="header-control" type="button" onClick={() => onContinue(false)}>Skip memory</button>
+            </div>
           </nav>
         </>
       ) : (
@@ -41,6 +43,7 @@ export function MemoryCard({ heading, memory, onSave, onBack, onContinue }: Prop
           <label htmlFor="memory">Your fictional memory</label>
           <textarea
             id="memory"
+            autoFocus
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             maxLength={180}
