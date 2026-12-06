@@ -28,3 +28,40 @@ h1 {
   margin-block-end: 1.5rem;
 }
 
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block: 2rem;
+}
+
+.stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.5rem;
+  border-top: 1px solid currentColor;
+  padding-top: 1rem;
+}
+
+.stats dd {
+  margin: 0;
+  font: 400 clamp(2.5rem, 10vw, 4rem) / 1 Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  justify-self: start;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0.75rem 1.25rem;
+  font: inherit;
+  background: #1a1a1a;
+  color: #fffefd;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid #1a1a1a;
+  outline-offset: 4px;
+}
