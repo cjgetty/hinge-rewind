@@ -17,11 +17,13 @@ type Props = {
 
 export function DatingEra({ headline, onChange, matchCount }: Props) {
   const [showPreview, setShowPreview] = useState(false)
+  const [style, setStyle] = useState<PrintStyle>('Orbit')
+  const [seed, setSeed] = useState(1)
 
   return (
     <>
       <h1 tabIndex={-1}>What era are you in?</h1>
-      <div className="era-poster" aria-hidden="true">
+      <div className="era-poster" data-print={style} aria-hidden="true">
         <span>MY DATING ERA</span>
         <strong>{headline.trim() || eraHeadlines[0]}</strong>
       </div>
@@ -50,19 +52,35 @@ export function DatingEra({ headline, onChange, matchCount }: Props) {
         {showPreview ? 'Hide share preview' : 'Preview share card'}
       </button>
       {showPreview && (
-        <SharePreview headline={headline.trim()} matchCount={matchCount} onClose={() => setShowPreview(false)} />
+        <SharePreview
+          headline={headline.trim()}
+          matchCount={matchCount}
+          style={style}
+          seed={seed}
+          onStyle={setStyle}
+          onRemix={() => setSeed((value) => value + 1)}
+          onClose={() => setShowPreview(false)}
+        />
       )}
     </>
   )
 }
 
-function SharePreview({ headline, matchCount, onClose }: { headline: string; matchCount: number; onClose: () => void }) {
+type SharePreviewProps = {
+  headline: string
+  matchCount: number
+  style: PrintStyle
+  seed: number
+  onStyle: (style: PrintStyle) => void
+  onRemix: () => void
+  onClose: () => void
+}
+
+function SharePreview({ headline, matchCount, style, seed, onStyle, onRemix, onClose }: SharePreviewProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [includeMatches, setIncludeMatches] = useState(false)
   const [downloadError, setDownloadError] = useState(false)
-  const [style, setStyle] = useState<PrintStyle>('Orbit')
-  const [seed, setSeed] = useState(1)
   const [artwork, setArtwork] = useState<{ image: HTMLCanvasElement; style: PrintStyle } | null>(null)
   const printer = useRef<PrintArtwork | null>(null)
   const latestPrint = useRef({ style, seed })
@@ -150,6 +168,15 @@ function SharePreview({ headline, matchCount, onClose }: { headline: string; mat
     context.fillText('Hinge Rewind · Fictional demo', 64, 657)
   }, [title, includeMatches, matchLabel, artwork, style])
 
+  useEffect(() => {
+    if (!artwork || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const frame = canvas.current?.animate(
+      [{ opacity: 0.68 }, { opacity: 1 }],
+      { duration: 260, easing: 'ease-out' },
+    )
+    return () => frame?.cancel()
+  }, [artwork])
+
   function download() {
     setDownloadError(false)
     canvas.current?.toBlob((image) => {
@@ -175,11 +202,11 @@ function SharePreview({ headline, matchCount, onClose }: { headline: string; mat
         </header>
         <div className="print-controls" role="group" aria-label="Print style">
           {printStyles.map((option) => (
-            <button key={option} type="button" aria-pressed={style === option} onClick={() => setStyle(option)}>
+            <button key={option} type="button" aria-pressed={style === option} onClick={() => onStyle(option)}>
               {option}
             </button>
           ))}
-          <button className="remix-button" type="button" onClick={() => setSeed(seed + 1)}><span aria-hidden="true">↻</span> Remix</button>
+          <button className="remix-button" type="button" onClick={onRemix}><span aria-hidden="true">↻</span> Remix</button>
         </div>
         <label className="print-stat">
         <input
