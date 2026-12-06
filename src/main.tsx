@@ -11,9 +11,16 @@ const activity = countActivity(events, startDay, endDayExclusive)
 const matches = countMatches(demoMatches, startDay, endDayExclusive)
 
 const topPrompt = findTopPrompt(demoPrompts, demoPromptLikes, startDay, endDayExclusive)
-const cardCount = topPrompt ? 3 : 2
+const cardCount = topPrompt ? 4 : 3
+const matchProgress = [
+  { label: 'Matches', count: matches.total },
+  { label: 'Conversations started', count: matches.milestones.started },
+  { label: 'Two-way conversations', count: matches.milestones.replied },
+  { label: 'Dates you reported', count: matches.milestones.reportedDate },
+  { label: 'You’d see them again', count: matches.milestones.wouldSeeAgain },
+]
 
-type Screen = 'intro' | 'activity' | 'matches' | 'prompt'
+type Screen = 'intro' | 'activity' | 'matches' | 'prompt' | 'real-life'
 
 function App() {
   const [screen, setScreen] = useState<Screen>('intro')
@@ -60,9 +67,7 @@ function App() {
           </dl>
           <nav aria-label="Recap controls">
             <button type="button" onClick={() => showScreen('activity')}>Previous card</button>
-            {topPrompt && (
-              <button type="button" onClick={() => showScreen('prompt')}>Next card</button>
-            )}
+            <button type="button" onClick={() => showScreen(topPrompt ? 'prompt' : 'real-life')}>Next card</button>
             <button type="button" onClick={() => showScreen('intro')}>Back to start</button>
           </nav>
         </>
@@ -75,6 +80,27 @@ function App() {
           <p>{topPrompt.likes} likes on this answer.</p>
           <nav aria-label="Recap controls">
             <button type="button" onClick={() => showScreen('matches')}>Previous card</button>
+            <button type="button" onClick={() => showScreen('real-life')}>Next card</button>
+            <button type="button" onClick={() => showScreen('intro')}>Back to start</button>
+          </nav>
+        </>
+      )}
+      {screen === 'real-life' && (
+        <>
+          <p className="label">{cardCount} of {cardCount} · From Like to Real Life</p>
+          <h1>And then you put your phone down.</h1>
+          <dl className="match-progress">
+            {matchProgress.map(({ label, count }) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{count}</dd>
+                <span aria-hidden="true" style={{ width: `${(count / (matches.total || 1)) * 100}%` }} />
+              </div>
+            ))}
+          </dl>
+          <p className="date-note">Date counts come from this demo’s self-reported We Met responses.</p>
+          <nav aria-label="Recap controls">
+            <button type="button" onClick={() => showScreen(topPrompt ? 'prompt' : 'matches')}>Previous card</button>
             <button type="button" onClick={() => showScreen('intro')}>Back to start</button>
           </nav>
         </>
