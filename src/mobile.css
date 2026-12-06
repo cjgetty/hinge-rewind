@@ -132,7 +132,7 @@ button.primary-action { display: flex; align-items: center; justify-content: cen
 .story-content h1 { font-size: clamp(2.45rem, 10.7cqw, 3.75rem); line-height: 0.94; }
 .story-content h1 + p { margin-block: 0.85rem 1rem; }
 .story-content p { color: var(--muted); line-height: 1.5; }
-.story-content > button { align-self: flex-start; }
+.story-content > button { align-self: flex-start; min-height: 44px; }
 .story-content .stats { margin-block: 1.5rem 0.25rem; }
 .story-content .stats > div {
   justify-content: flex-end;

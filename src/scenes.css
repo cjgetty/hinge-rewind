@@ -3,6 +3,7 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
+  --focus: #eff5af;
   color: #fff8ed;
   background: #211720;
 }
@@ -32,7 +33,6 @@
 .recap-card:has(.photo-scene) .memory-nav .header-control { color: #fff8ed; }
 .recap-card:has(.photo-scene) .primary-action { background: #e8efaa; color: #301c43; }
 .recap-card:has(.photo-scene) .memory-editor textarea { color: #251d28; }
-.recap-card:has(.photo-scene) button:focus-visible { outline-color: #eff5af; }
 @keyframes photo-reveal { from { transform: scale(1.13); } to { transform: scale(1); } }
 @keyframes slip-in {
   from { opacity: 0; translate: 0 0.85rem; }
@@ -86,6 +86,7 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
+  --focus: #e8efaa;
   color: #fff8ed;
   background: radial-gradient(ellipse at 93% 12%, #70497e, #362044 57%, #21162f 93%);
 }
@@ -107,7 +108,6 @@
 [data-theme="scroll"] .ink-days button[aria-pressed="true"] { color: #332042; background: #e8efaa; }
 [data-theme="scroll"] .story-actions .quiet-action { color: #fff8ed; background: #2c193ccc; border-color: #f6daf273; }
 [data-theme="scroll"] .story-actions .primary-action { color: #332042; background: #e8efaa; }
-[data-theme="scroll"] button:focus-visible { outline-color: #e8efaa; }
 .ink-backdrop {
   position: absolute;
   z-index: -1;
@@ -129,6 +129,7 @@
 .recap-card[data-theme="era"] {
   --era-ink: #332042;
   --era-highlight: #edeead;
+  --focus: var(--era-highlight);
   --era-wave: #d5acd85c;
   position: relative;
   isolation: isolate;
@@ -178,9 +179,7 @@
   border-color: #fff8ed99;
 }
 [data-theme="era"] .story-actions .primary-action { color: var(--era-ink); background: var(--era-highlight); }
-[data-theme="era"] button:focus-visible { outline-color: var(--era-highlight); }
-[data-theme="era"] .share-sheet { color: var(--ink); }
-[data-theme="era"] .share-sheet button:focus-visible { outline-color: var(--purple); }
+[data-theme="era"] .share-sheet { --focus: var(--purple); }
 @keyframes era-orbit { from { opacity: 0; scale: 1.18; } }
 @media (prefers-reduced-motion: reduce) { .recap-card[data-theme="era"]::before { animation: none; } }
 
@@ -192,6 +191,7 @@
   z-index: -1;
   opacity: 0;
   pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent 25%, #000 86%);
 }
 [data-theme="era"] .era-poster[data-live="true"] {
   color: #fff8ed;

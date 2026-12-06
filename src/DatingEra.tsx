@@ -83,8 +83,8 @@ export function DatingEra({ headline, onChange, matchCount }: Props) {
           maxLength={72}
         />
       </div>
-      <button type="button" aria-expanded={showPreview} onClick={() => setShowPreview(!showPreview)}>
-        {showPreview ? 'Hide share preview' : 'Preview share card'}
+      <button type="button" aria-haspopup="dialog" onClick={() => setShowPreview(true)}>
+        Open Print Shop
       </button>
       {showPreview && (
         <SharePreview
