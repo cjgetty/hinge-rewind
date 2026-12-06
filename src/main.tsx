@@ -6,11 +6,9 @@ import { countMatches, demoMatches } from './demoMatches'
 import { demoPromptLikes, demoPrompts, findTopPrompt } from './demoPrompts'
 import { demoMemory, MemoryCard } from './PlotTwist'
 import { DatingEra, eraHeadlines } from './DatingEra'
+import { quietActivity, quietMatches, quietSideQuest } from './quietHistory'
 import './style.css'
 
-const { events, startDay, endDayExclusive } = demoActivity
-const activity = countActivity(events, startDay, endDayExclusive)
-const matches = countMatches(demoMatches, startDay, endDayExclusive)
 const demoSideQuest = 'The date ended. My dumpling ranking began.'
 
 function Stats({ items }: { items: [string, number][] }) {
@@ -23,11 +21,12 @@ function Stats({ items }: { items: [string, number][] }) {
   )
 }
 
-type Card = { title: string; content: ReactNode; ownsNavigation?: boolean }
+type History = 'busy' | 'quiet' | 'early-pause'
+type Card = { title: string; content: ReactNode; ownsNavigation?: boolean; available?: boolean }
 
 function App() {
   const [step, setStep] = useState(-1)
-  const [earlyPause, setEarlyPause] = useState(false)
+  const [history, setHistory] = useState<History>('busy')
   const [nextEpisode, setNextEpisode] = useState('More museum dates. Fewer two-week pen pals.')
   const [headline, setHeadline] = useState<string>(eraHeadlines[0])
   const [memory, setMemory] = useState(demoMemory)
@@ -43,25 +42,28 @@ function App() {
     }
   }, [step])
 
+  const earlyPause = history === 'early-pause'
+  const quiet = history === 'quiet'
+  const defaultSideQuest = quiet ? quietSideQuest : demoSideQuest
   const startDay = earlyPause ? '2026-10-01' : demoActivity.startDay
   const endDayExclusive = earlyPause ? '2026-11-11' : demoActivity.endDayExclusive
-  const activity = countActivity(demoActivity.events, startDay, endDayExclusive)
+  const activity = countActivity(quiet ? quietActivity : demoActivity.events, startDay, endDayExclusive)
   const peakTime = activity.peakTime && new Intl.DateTimeFormat('en-US', {
     weekday: 'long',
     hour: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(Date.UTC(2026, 0, 4 + activity.peakTime.weekday, activity.peakTime.hour)))
-  const matches = countMatches(demoMatches, startDay, endDayExclusive)
-  const topPrompt = findTopPrompt(demoPrompts, demoPromptLikes, startDay, endDayExclusive)
+  const matches = countMatches(quiet ? quietMatches : demoMatches, startDay, endDayExclusive)
+  const topPrompt = quiet ? undefined : findTopPrompt(demoPrompts, demoPromptLikes, startDay, endDayExclusive)
   const elapsedDays = (Date.parse(endDayExclusive) - Date.parse(startDay)) / 86_400_000
 
-  function startRecap(paused: boolean) {
-    setEarlyPause(paused)
+  function startRecap(nextHistory: History) {
+    setHistory(nextHistory)
     setHeadline(eraHeadlines[0])
     setMemory(demoMemory)
-    setSideQuest(demoSideQuest)
+    setSideQuest(nextHistory === 'quiet' ? quietSideQuest : demoSideQuest)
     setKeptMemories({ plotTwist: false, sideQuest: false })
-    setNextEpisode('More museum dates. Fewer two-week pen pals.')
+    setNextEpisode(nextHistory === 'quiet' ? '' : 'More museum dates. Fewer two-week pen pals.')
     setStep(0)
   }
 
@@ -77,7 +79,7 @@ function App() {
     {
       title: 'The Great Scroll',
       content: <>
-        <h1 tabIndex={-1}>Your thumb had opinions.</h1>
+        <h1 tabIndex={-1}>{quiet ? 'A quieter stretch.' : 'Your thumb had opinions.'}</h1>
         <Stats items={ [['Profiles passed', activity.pass], ['Likes sent', activity.like_sent]] } />
         {peakTime && <p>{peakTime} was your busiest time for sending likes.</p>}
       </>,
@@ -85,7 +87,7 @@ function App() {
     {
       title: 'The Double Take',
       content: <>
-        <h1 tabIndex={-1}>{matches.total} matches.</h1>
+        <h1 tabIndex={-1}>{matches.total} {matches.total === 1 ? 'match' : 'matches'}.</h1>
         <p>You sent the first like on {matches.sent}.</p>
         <Stats items={[
           ['From likes you sent', matches.sent],
@@ -104,6 +106,7 @@ function App() {
     }] : []),
     {
       title: 'Someone Said Hi',
+      available: matches.milestones.started > 0,
       content: <>
         <h1 tabIndex={-1}>Someone broke the ice.</h1>
         <p>You sent the first message in {matches.milestones.startedByYou} conversations.</p>
@@ -115,6 +118,7 @@ function App() {
     },
     {
       title: 'From Like to Real Life',
+      available: matches.milestones.reportedDate > 0,
       content: <>
         <h1 tabIndex={-1}>And then you put your phone down.</h1>
         <dl className="match-progress">
@@ -131,6 +135,7 @@ function App() {
     },
     {
       title: 'The Plot Twist',
+      available: !quiet,
       ownsNavigation: true,
       content: <MemoryCard
         heading="Well, that was unexpected."
@@ -154,7 +159,7 @@ function App() {
         onBack={() => setStep(step - 1)}
         onContinue={(keep) => {
           setKeptMemories({ ...keptMemories, sideQuest: keep })
-          if (!keep) setSideQuest(demoSideQuest)
+          if (!keep) setSideQuest(defaultSideQuest)
           setStep(step + 1)
         }}
       />,
@@ -181,8 +186,8 @@ function App() {
       </>,
     },
   ]
-
-  const card = cards[step]
+  const visibleCards = cards.filter(({ available }) => available !== false)
+  const card = visibleCards[step]
 
   return (
     <main className="shell" ref={shell}>
@@ -192,26 +197,27 @@ function App() {
           <h1 tabIndex={-1}>Hinge Rewind</h1>
           <p>A little rewind on your dating life lately.</p>
           <nav aria-label="Demo options">
-            <button type="button" onClick={() => startRecap(false)}>Start the demo</button>
-            <button type="button" onClick={() => startRecap(true)}>Preview an early pause</button>
+            <button type="button" onClick={() => startRecap('busy')}>Start the demo</button>
+            <button type="button" onClick={() => startRecap('quiet')}>Preview a quiet stretch</button>
+            <button type="button" onClick={() => startRecap('early-pause')}>Preview an early pause</button>
           </nav>
         </>
       )}
       {card && (
         <section className="recap-card" key={card.title}>
-          <p className="label">{step + 1} of {cards.length} · {card.title}</p>
+          <p className="label">{step + 1} of {visibleCards.length} · {card.title}</p>
           {card.content}
           {!card.ownsNavigation && (
             <nav aria-label="Recap controls">
               <button type="button" onClick={() => setStep(step - 1)}>
                 {step === 0 ? 'Back to start' : 'Previous card'}
               </button>
-              <button type="button" onClick={() => setStep(step + 1)}>{step + 1 === cards.length ? 'Finish recap' : 'Next card'}</button>
+              <button type="button" onClick={() => setStep(step + 1)}>{step + 1 === visibleCards.length ? 'Finish recap' : 'Next card'}</button>
             </nav>
           )}
         </section>
       )}
-      {step === cards.length && (
+      {step === visibleCards.length && (
         <>
           <h1 tabIndex={-1}>That’s a wrap.</h1>
           {nextEpisode.trim() && <blockquote className="prompt-answer">“{nextEpisode.trim()}”</blockquote>}
