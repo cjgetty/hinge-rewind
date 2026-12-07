@@ -63,20 +63,6 @@
 .prompt-reveal figcaption { border-top: 1px solid #b18b5e; padding-top: 0.7rem; font-size: 0.86rem; }
 .prompt-reveal figcaption span { color: #8d4d2b; margin-inline-end: 0.25rem; }
 
-.chat-stats { display: grid; gap: 0.6rem; margin: 1.25rem 0 0.65rem; }
-.chat-stats > div {
-  display: flex;
-  width: fit-content;
-  max-width: 94%;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.65rem 0.85rem;
-  border-radius: 1.05rem 1.05rem 1.05rem 0.23rem;
-  background: #e0eacb;
-}
-.chat-stats > div + div { justify-self: end; border-radius: 1.05rem 1.05rem 0.23rem 1.05rem; background: #354b37; color: #fffcf4; }
-.chat-stats dd { order: -1; margin: 0; font: 400 2.5rem/1 Georgia, serif; }
-.chat-stats dt, .story-content .chat-note { font-size: 0.9rem; }
 
 .date-ticket {
   display: grid;

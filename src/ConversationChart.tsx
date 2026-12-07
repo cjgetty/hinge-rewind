@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ConversationTiming } from './demoMatches'
 
 const windows = [
@@ -12,14 +12,14 @@ const colors = { first: '#405840', reply: '#9b4f69' }
 export function ConversationChart({ timings }: { timings: readonly ConversationTiming[] }) {
   const host = useRef<HTMLDivElement>(null)
   const [selected, setSelected] = useState(0)
-  const buckets = windows.map(({ limit }, index) => {
+  const buckets = useMemo(() => windows.map(({ limit }, index) => {
     const floor = windows[index - 1]?.limit ?? -Infinity
     const includes = (hours: number) => hours > floor && hours <= limit
     return {
       first: timings.filter(({ firstHours }) => includes(firstHours)).length,
       reply: timings.filter(({ replyHours }) => replyHours !== undefined && includes(replyHours)).length,
     }
-  })
+  }), [timings])
 
   useEffect(() => {
     const container = host.current
@@ -51,11 +51,11 @@ export function ConversationChart({ timings }: { timings: readonly ConversationT
       active = false
       container.replaceChildren()
     }
-  }, [timings])
+  }, [buckets])
 
   const { first, reply } = buckets[selected]
   const replies = timings.filter(({ replyHours }) => replyHours !== undefined)
-  const withinDay = replies.filter(({ firstHours, replyHours }) => replyHours! - firstHours <= 24).length
+  const withinDay = replies.filter(({ firstHours, replyHours }) => replyHours !== undefined && replyHours - firstHours <= 24).length
 
   return (
     <figure className="conversation-chart">
