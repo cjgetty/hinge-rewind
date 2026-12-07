@@ -1,3 +1,5 @@
+export type MatchTile = { id: string; initialLike: Match['initialLike']; portrait?: number }
+
 type Match = {
   id: string
   day: string
@@ -30,7 +32,7 @@ export function countMatches(
   const seen = new Set<string>()
   const breakdown = { sent: 0, received: 0, unknown: 0 }
 
-  const portraits: number[] = []
+  const tiles: MatchTile[] = []
   const datePortraits: number[] = []
   const milestones = { started: 0, startedByYou: 0, replied: 0, reportedDate: 0, wouldSeeAgain: 0 }
 
@@ -40,7 +42,7 @@ export function countMatches(
     }
 
     seen.add(match.id)
-    if (match.portrait !== undefined) portraits.push(match.portrait)
+    tiles.push({ id: match.id, initialLike: match.initialLike, portrait: match.portrait })
     breakdown[match.initialLike] += 1
 
     const { firstMessageDay, replyDay, reportedDateDay, followUp } = match
@@ -60,5 +62,5 @@ export function countMatches(
     }
   }
 
-  return { total: seen.size, ...breakdown, milestones, portraits, datePortraits }
+  return { total: seen.size, ...breakdown, milestones, tiles, datePortraits }
 }

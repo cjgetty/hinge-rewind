@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode, type PointerEvent } from '
 import { createRoot } from 'react-dom/client'
 import { countActivity } from './activityTotals'
 import { demoActivity } from './demoActivity'
+import { MatchTiles } from './MatchTiles'
 import { countMatches, demoMatches } from './demoMatches'
 import { demoPromptLikes, demoPrompts, findTopPrompt } from './demoPrompts'
 import { demoMemory, MemoryCard } from './PlotTwist'
@@ -122,17 +123,7 @@ function App() {
       theme: 'matches',
       content: <>
         <h1 className="match-headline" tabIndex={-1}><strong>{matches.total}</strong> {matches.total === 1 ? 'match' : 'matches'}.</h1>
-        {matches.portraits.length > 0 && <MatchPortraits portraits={matches.portraits} />}
-        <div className="match-ribbon" aria-hidden="true">
-          {([['sent', matches.sent], ['received', matches.received], ['unknown', matches.unknown]] as const)
-            .filter(([, count]) => count > 0)
-            .map(([side, count]) => <span key={side} data-side={side} style={{ flex: count }} />)}
-        </div>
-        <Stats items={[
-          ['From likes you sent', matches.sent],
-          ['From likes you received', matches.received],
-          ...(matches.unknown > 0 ? [['First like unavailable', matches.unknown] as [string, number]] : []),
-        ]} />
+        <MatchTiles tiles={matches.tiles} />
       </>,
     },
     ...(topPrompt ? [{
