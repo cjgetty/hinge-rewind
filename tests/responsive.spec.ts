@@ -105,3 +105,20 @@ for (const { nextCount, selector, label } of charts) {
     }
   })
 }
+
+test('recap navigation stays visible below an expanded calendar', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 736 })
+  await page.goto('/')
+  await reachCard(page, 0)
+  await expect(page.locator('.calendar-chart svg')).toBeVisible()
+  await expect(page.locator('.calendar-months')).toContainText('Sep')
+  await page.getByRole('button', { name: 'Explore your week' }).click()
+  const viewport = await page.locator('.device-viewport').boundingBox()
+  const navigation = await page.getByRole('navigation', { name: 'Recap controls' }).boundingBox()
+  expect(viewport).not.toBeNull()
+  expect(navigation).not.toBeNull()
+  if (!viewport || !navigation) return
+  expect(navigation.y + navigation.height).toBeLessThanOrEqual(viewport.y + viewport.height + 1)
+  await page.getByRole('button', { name: 'Next card' }).click()
+  await expect(page.getByText('The Double Take', { exact: true })).toBeVisible()
+})
