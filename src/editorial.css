@@ -261,3 +261,17 @@
   from { opacity: 0; transform: translate(var(--fan-start), 0.85rem) rotate(0deg) scale(0.9); }
   to { opacity: 1; transform: rotate(var(--fan-angle)); }
 }
+
+.match-portraits[data-placement="dates"] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.match-portraits[data-placement="dates"] img { width: clamp(2rem, 8cqw, 3rem); border-radius: 50%; border-width: 2px; }
+.match-portraits[data-placement="dates"] figcaption { margin: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .match-portraits[data-placement="dates"] img { animation-delay: calc(640ms + var(--fan-delay)); }
+}

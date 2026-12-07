@@ -14,6 +14,25 @@ import { ActivityPrint } from './ActivityPrint'
 
 const demoSideQuest = 'The date ended. My dumpling ranking began.'
 
+function MatchPortraits({ portraits, dates = false }: { portraits: readonly number[]; dates?: boolean }) {
+  return (
+    <figure className="match-portraits" data-placement={dates ? 'dates' : 'matches'}>
+      <div className="match-portrait-stack" aria-hidden="true">
+        {portraits.slice(0, 3).map((portrait) => (
+          <img
+            key={portrait}
+            src={`${import.meta.env.BASE_URL}matches/match-${portrait}.jpg`}
+            width={360}
+            height={360}
+            alt=""
+          />
+        ))}
+      </div>
+      <figcaption>{dates ? 'A few people you met in this recap' : portraits.length === 1 ? 'Fictional match portrait' : 'Fictional match portraits'}</figcaption>
+    </figure>
+  )
+}
+
 function Stats({ items }: { items: [string, number][] }) {
   return (
     <dl className="stats">
@@ -103,22 +122,7 @@ function App() {
       theme: 'matches',
       content: <>
         <h1 className="match-headline" tabIndex={-1}><strong>{matches.total}</strong> {matches.total === 1 ? 'match' : 'matches'}.</h1>
-        {matches.total > 0 && (
-          <figure className="match-portraits">
-            <div className="match-portrait-stack" aria-hidden="true">
-              {[1, 2, 3].slice(0, matches.total).map((profile) => (
-                <img
-                  key={profile}
-                  src={`${import.meta.env.BASE_URL}matches/match-${profile}.jpg`}
-                  width={360}
-                  height={360}
-                  alt=""
-                />
-              ))}
-            </div>
-            <figcaption>{matches.total === 1 ? 'Fictional match portrait' : 'Fictional match portraits'}</figcaption>
-          </figure>
-        )}
+        {matches.portraits.length > 0 && <MatchPortraits portraits={matches.portraits} />}
         <div className="match-ribbon" aria-hidden="true">
           {([['sent', matches.sent], ['received', matches.received], ['unknown', matches.unknown]] as const)
             .filter(([, count]) => count > 0)
@@ -182,6 +186,7 @@ function App() {
             <dd>{matches.milestones.wouldSeeAgain}</dd>
           </div>
         </dl>
+        {matches.datePortraits.length > 0 && <MatchPortraits portraits={matches.datePortraits} dates />}
         <p className="date-note">Date counts come from this demo’s self-reported We Met responses.</p>
       </>,
     },
