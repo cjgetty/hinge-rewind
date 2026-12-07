@@ -230,3 +230,19 @@
   .journey-dot, .journey-ticket { transition: opacity 210ms ease; }
   .journey-stamp { transition: opacity 180ms ease, transform 230ms cubic-bezier(.2,.7,.2,1); }
 }
+
+.calendar-scale {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 0.35rem;
+  color: #e7daeb;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar-scale-ramp {
+  width: 3.5rem;
+  height: 0.38rem;
+  border-radius: 1rem;
+}

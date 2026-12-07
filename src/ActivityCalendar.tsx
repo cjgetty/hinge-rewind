@@ -5,6 +5,7 @@ const metrics = [
   { key: 'like_sent', label: 'Likes' },
   { key: 'pass', label: 'Passes' },
 ] as const
+const shades = ['#463759', '#eff3a7']
 const weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 const formatDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 
@@ -13,6 +14,8 @@ export function ActivityCalendar({ days }: { days: readonly ActivityDay[] }) {
   const selection = useRef(0)
   const [selected, setSelected] = useState(0)
   const [metric, setMetric] = useState<ActivityDayMetric>('like_sent')
+
+  const peak = days.reduce((max, day) => Math.max(max, day[metric]), 0)
 
   function select(index: number) {
     selection.current = index
@@ -41,7 +44,7 @@ export function ActivityCalendar({ days }: { days: readonly ActivityDay[] }) {
         margin: 0,
         x: { axis: null, domain: Array.from({ length: weeks }, (_, index) => index), padding: 0 },
         y: { axis: null, domain: [0, 1, 2, 3, 4, 5, 6], padding: 0 },
-        color: { domain: [0, Math.max(1, ...points.map(({ count }) => count))], range: ['#463759', '#eff3a7'] },
+        color: { domain: [0, Math.max(1, peak)], range: shades },
         marks: [Plot.cell(points, { x: 'week', y: 'weekday', fill: 'count', inset: 2, rx: 3 })],
       })
       chart.querySelectorAll('g[aria-label="cell"] rect').forEach((cell, index) => {
@@ -54,7 +57,7 @@ export function ActivityCalendar({ days }: { days: readonly ActivityDay[] }) {
       active = false
       container.replaceChildren()
     }
-  }, [days, metric])
+  }, [days, metric, peak])
 
   if (days.length === 0) return null
   const day = days[selected]
@@ -76,6 +79,11 @@ export function ActivityCalendar({ days }: { days: readonly ActivityDay[] }) {
         <div className="calendar-weekdays">{weekdays.map((day, index) => <span key={index}>{day}</span>)}</div>
         <div ref={host} className="calendar-chart" />
       </div>
+      {peak > 0 && (
+        <div className="calendar-scale" aria-label={`Color scale: zero to ${peak} per day`}>
+          <span>0</span><span className="calendar-scale-ramp" aria-hidden="true" style={{ background: `linear-gradient(90deg, ${shades.join(', ')})` }} /><span>{peak} / day</span>
+        </div>
+      )}
       <div className="calendar-controls">
         <button type="button" aria-label="Previous day" disabled={selected === 0} onClick={() => select(selected - 1)}>‹</button>
         <p aria-live="polite">{formatDate.format(new Date(day.day))} · {count} {label}</p>
