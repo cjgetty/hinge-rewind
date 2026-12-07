@@ -211,10 +211,12 @@
 .journey-mark { opacity: 0.18; }
 .journey-mark[data-active="true"] { opacity: 1; }
 .journey-dot { fill: #785b99; }
+.journey-mark:has(.journey-portrait) .journey-dot { opacity: 0; }
+.journey-portrait { transform-origin: 0 0; transform-box: view-box; }
 .journey-mark[data-ticket="true"] .journey-dot, .journey-ticket { opacity: 0; }
 .journey-mark[data-ticket="true"] .journey-ticket { opacity: 1; }
 .journey-mark[data-active="false"][data-ticket="true"] { opacity: 0.5; }
-.journey-ticket > path:first-child { fill: #f5d997; stroke: #8f6137; }
+.journey-ticket > path:first-child:not(.journey-perforation) { fill: #f5d997; stroke: #8f6137; }
 .journey-perforation { fill: none; stroke: #8f6137; stroke-dasharray: 2 2; }
 .journey-stamp { opacity: 0; transform: scale(1.3); transform-origin: 19px 16px; }
 .journey-stamp circle { fill: #873b57; stroke: #fff8ed; }
@@ -226,7 +228,7 @@
 .journey-steps strong { font-size: 1rem; }
 .journey-steps span { font-size: 0.63rem; line-height: 1.15; }
 @media (prefers-reduced-motion: no-preference) {
-  .journey-mark { transition: transform 410ms cubic-bezier(.2,.7,.2,1), opacity 220ms ease; }
+  .journey-mark { transition: opacity 220ms ease; }
   .journey-dot, .journey-ticket { transition: opacity 210ms ease; }
   .journey-stamp { transition: opacity 180ms ease, transform 230ms cubic-bezier(.2,.7,.2,1); }
 }

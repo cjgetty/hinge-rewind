@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import type { JourneyMatch, JourneyStage } from './demoMatches'
 
 const stages = [
@@ -14,6 +15,10 @@ const rank = Object.fromEntries(stages.map(({ id }, index) => [id, index])) as R
 export function DateJourney({ matches }: { matches: readonly JourneyMatch[] }) {
   const [step, setStep] = useState(0)
   const clip = useId()
+  const reducedMotion = useReducedMotion()
+  const transition = reducedMotion
+    ? { duration: 0 }
+    : { type: 'spring' as const, stiffness: 245, damping: 25, mass: 0.85 }
   const dateMatches = matches.filter(({ stage }) => rank[stage] >= rank.date)
   const dateIndices = new Map(dateMatches.map(({ id }, index) => [id, index]))
   const counts = stages.map((_, index) => matches.filter(({ stage }) => rank[stage] >= index).length)
@@ -39,20 +44,24 @@ export function DateJourney({ matches }: { matches: readonly JourneyMatch[] }) {
           const y = ticket ? height / 2 : 28 + Math.floor(index / 8) * 34
 
           return (
-            <g key={id} className="journey-mark" data-active={focused} data-ticket={ticket} data-stamped={stamped} style={{ transform: `translate(${x}px, ${y}px)` }}>
+            <motion.g key={id} className="journey-mark" data-active={focused} data-ticket={ticket} data-stamped={stamped} initial={false} animate={{ x, y }} transition={transition}>
               <circle className="journey-dot" r="7" />
               <g className="journey-ticket">
                 <path d="M-24-24H24Q27-24 27-21V-5A5 5 0 0 0 27 5V21Q27 24 24 24H-24Q-27 24-27 21V5A5 5 0 0 0-27-5V-21Q-27-24-24-24Z" />
-                {ticket && portrait !== undefined && (
+              </g>
+              {dateIndex !== undefined && portrait !== undefined && (
+                <motion.g className="journey-portrait" initial={false} animate={{ scale: ticket ? 1 : 0.56 }} transition={transition}>
                   <image x="-22" y="-20" width="35" height="40" preserveAspectRatio="xMidYMid slice" clipPath={`url(#${clip})`} href={`${import.meta.env.BASE_URL}matches/match-${portrait}.jpg`} />
-                )}
+                </motion.g>
+              )}
+              <g className="journey-ticket">
                 <path className="journey-perforation" d="M17-17V17" />
                 <g className="journey-stamp">
                   <circle cx="19" cy="16" r="9" />
                   <path d="m15 16 3 3 5-6" />
                 </g>
               </g>
-            </g>
+            </motion.g>
           )
         })}
       </svg>
