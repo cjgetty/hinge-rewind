@@ -32,6 +32,7 @@ export function MatchTiles({ tiles }: { tiles: readonly MatchTile[] }) {
           row: Math.floor(index / columns),
         }))
 
+      const portraitPoints = points.filter(({ portrait }) => portrait !== undefined)
       const chart = Plot.plot({
         width: 320,
         height: rows * 40,
@@ -40,17 +41,23 @@ export function MatchTiles({ tiles }: { tiles: readonly MatchTile[] }) {
         y: { axis: null, domain: Array.from({ length: rows }, (_, i) => i), padding: 0 },
         marks: [
           Plot.cell(points, { x: 'column', y: 'row', fill: 'color', inset: 2, rx: 5 }),
-          Plot.image(points.filter(({ portrait }) => portrait !== undefined), {
+          Plot.image(portraitPoints, {
             x: 'column',
             y: 'row',
             src: ({ portrait }) => `${import.meta.env.BASE_URL}matches/match-${portrait}.jpg`,
-            width: 26,
-            height: 26,
+            width: 32,
+            height: 32,
           }),
         ],
       })
       chart.querySelectorAll('g[aria-label="cell"] rect').forEach((tile, index) => {
         if (tile instanceof SVGElement) tile.style.setProperty('--tile-delay', `${Math.min(index, 31) * 11}ms`)
+      })
+      chart.querySelectorAll('image').forEach((image, index) => {
+        if (!(image instanceof SVGElement)) return
+        const { column, row } = portraitPoints[index]
+        const position = row * columns + column
+        image.style.setProperty('--tile-delay', `${Math.min(position, 31) * 11}ms`)
       })
       container.replaceChildren(chart)
       setReady(true)

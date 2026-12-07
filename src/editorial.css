@@ -284,7 +284,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .match-tile-chart g[aria-label="cell"] rect { animation: match-tile-settle 300ms var(--tile-delay, 0ms) both; }
-  .match-tile-chart image { animation: match-tile-settle 320ms 240ms both; }
+  .match-tile-chart image { animation: match-tile-settle 300ms var(--tile-delay, 0ms) both; }
 }
 
 @keyframes match-tile-settle {

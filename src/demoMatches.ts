@@ -15,7 +15,7 @@ type Match = {
 export const demoMatches: readonly Match[] = Array.from({ length: 32 }, (_, index) => ({
   id: `match-${index + 1}`,
   day: `2026-10-${String(index % 28 + 1).padStart(2, '0')}`,
-  portrait: index < 3 ? index + 1 : undefined,
+  portrait: index + 1,
   initialLike: index < 19 ? 'sent' : 'received',
   firstMessageDay: index < 24 ? '2026-10-29' : undefined,
   firstMessageSender: index < 15 ? 'you' : 'match',
