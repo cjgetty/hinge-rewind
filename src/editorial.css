@@ -224,3 +224,40 @@
 .cover-ticket-number small { font: 750 0.55rem/1 system-ui, sans-serif; letter-spacing: 0.06em; }
 .cover-stub--back { background: repeating-linear-gradient(140deg, #f7c9c0 0 7px, #f0b9b1 8px 9px); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.match-portraits { margin: 1rem 0 0; }
+.match-portrait-stack { display: flex; align-items: center; padding: 0.5rem 0.4rem; }
+
+.match-portrait-stack img {
+  --fan-angle: -11deg;
+  --fan-start: -1rem;
+  --fan-delay: 70ms;
+  box-sizing: border-box;
+  display: block;
+  width: clamp(3.1rem, 17cqw, 5rem);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 3px solid var(--paper);
+  border-radius: 0.8rem;
+  background: #e5bbb9;
+  box-shadow: 0 0.25rem 0.6rem #60243835;
+  transform: rotate(var(--fan-angle));
+}
+
+.match-portrait-stack img + img { margin-inline-start: -0.25rem; }
+.match-portrait-stack img:nth-child(2) { --fan-angle: 2deg; --fan-start: 0rem; --fan-delay: 150ms; }
+.match-portrait-stack img:nth-child(3) { --fan-angle: 12deg; --fan-start: 1rem; --fan-delay: 230ms; }
+.match-portrait-stack img:only-child { --fan-angle: -4deg; }
+.match-portraits figcaption { margin-top: 0.2rem; color: var(--muted); font-size: 0.74rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .match-portrait-stack img {
+    animation: match-portrait-fan 480ms var(--fan-delay) cubic-bezier(.18,.72,.24,1) both;
+  }
+}
+
+@keyframes match-portrait-fan {
+  from { opacity: 0; transform: translate(var(--fan-start), 0.85rem) rotate(0deg) scale(0.9); }
+  to { opacity: 1; transform: rotate(var(--fan-angle)); }
+}

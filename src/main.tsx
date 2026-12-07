@@ -103,6 +103,22 @@ function App() {
       theme: 'matches',
       content: <>
         <h1 className="match-headline" tabIndex={-1}><strong>{matches.total}</strong> {matches.total === 1 ? 'match' : 'matches'}.</h1>
+        {matches.total > 0 && (
+          <figure className="match-portraits">
+            <div className="match-portrait-stack" aria-hidden="true">
+              {[1, 2, 3].slice(0, matches.total).map((profile) => (
+                <img
+                  key={profile}
+                  src={`${import.meta.env.BASE_URL}matches/match-${profile}.jpg`}
+                  width={360}
+                  height={360}
+                  alt=""
+                />
+              ))}
+            </div>
+            <figcaption>{matches.total === 1 ? 'Fictional match portrait' : 'Fictional match portraits'}</figcaption>
+          </figure>
+        )}
         <div className="match-ribbon" aria-hidden="true">
           {([['sent', matches.sent], ['received', matches.received], ['unknown', matches.unknown]] as const)
             .filter(([, count]) => count > 0)
