@@ -1,8 +1,9 @@
-@layer base, layout, editorial, creative, scenes;
+@layer base, layout, editorial, creative, scenes, mockup;
 @import './mobile.css' layer(layout);
 @import './editorial.css' layer(editorial);
 @import './creative.css' layer(creative);
 @import './scenes.css' layer(scenes);
+@import './mockup.css' layer(mockup);
 
 @layer base {
   body {

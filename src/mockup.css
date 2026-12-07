@@ -1,0 +1,97 @@
+.device-status, .device-buttons, .device-home { display: none; }
+
+@media (min-width: 40rem) {
+  :root {
+    --mock-width: clamp(20rem, calc((100dvh - 3.25rem) * 0.47), 24.75rem);
+    --mock-height: calc(var(--mock-width) * 2.12);
+    --mock-gutter: 0.55rem;
+  }
+
+  .device-stage {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: 1.625rem 1.5rem;
+    background:
+      radial-gradient(ellipse at 50% 42%, #faf0ed 0%, #e9dfed 48%, transparent 74%),
+      linear-gradient(135deg, #ddd0e1, #ece4e9 56%, #cfc1d7);
+  }
+
+  .device-case {
+    position: relative;
+    box-sizing: border-box;
+    width: var(--mock-width);
+    height: var(--mock-height);
+    padding: var(--mock-gutter);
+    border: 1px solid #9f90a8;
+    border-radius: 3.3rem;
+    background: linear-gradient(145deg, #5d5264, #241d2a 23%, #36303d 67%, #7d6b88);
+    box-shadow: inset 0 0 0 2px #ffffff33, 0 0.3rem 1rem #30243a35, 0 2rem 4.5rem #38274a50;
+  }
+
+  .device-glass {
+    display: grid;
+    grid-template-rows: 3.15rem minmax(0, 1fr) 1.2rem;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 2.8rem;
+    background: var(--paper);
+  }
+
+  .device-viewport {
+    min-width: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .device-viewport::-webkit-scrollbar { display: none; }
+  .device-viewport .phone { min-height: 100%; max-width: none; overflow: clip; }
+  .device-viewport .cover-art { min-height: clamp(10rem, calc(var(--mock-height) * 0.33), 17.5rem); }
+
+  .device-status {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0 1.55rem;
+    color: var(--ink);
+  }
+
+  .device-time { font-size: 0.75rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .device-island {
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    box-sizing: border-box;
+    width: min(6.8rem, 26cqw);
+    height: 1.55rem;
+    padding-inline: 0.38rem;
+    border-radius: 999px;
+    background: #141117;
+  }
+  .device-island i { width: 0.63rem; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 43% 43%, #475274, #1b1823 48%, #252031 67%); }
+
+  .device-indicators { display: flex; align-items: center; justify-content: end; gap: 0.25rem; }
+  .device-indicators i:first-child { width: 0.74rem; height: 0.55rem; background: currentColor; clip-path: polygon(0 100%, 0 74%, 22% 74%, 22% 51%, 46% 51%, 46% 26%, 73% 26%, 73% 0, 100% 0, 100% 100%); }
+  .device-indicators i:nth-child(2) { width: 0.6rem; height: 0.42rem; border: 2px solid currentColor; border-color: currentColor transparent transparent; border-radius: 50%; }
+  .device-indicators i:last-child { box-sizing: border-box; width: 0.95rem; height: 0.48rem; border-radius: 0.16rem; border: 1px solid currentColor; background: linear-gradient(currentColor, currentColor) left 1px center / 75% 60% no-repeat; }
+  .device-home { display: grid; place-items: center; }
+  .device-home span { width: 32%; height: 0.2rem; border-radius: 1rem; background: #241e29; }
+
+  .device-buttons { display: block; }
+  .device-buttons i { position: absolute; left: -3px; width: 3px; height: 2.3rem; border-radius: 2px 0 0 2px; background: #51475a; }
+  .device-buttons i:nth-child(1) { top: 20%; }
+  .device-buttons i:nth-child(2) { top: 27%; }
+  .device-buttons i:nth-child(3) { top: 24%; right: -3px; left: auto; height: 3.3rem; border-radius: 0 2px 2px 0; }
+
+  .share-sheet {
+    inset: auto 0 max(1rem, calc((100dvh - var(--mock-height)) / 2 + 1.8rem));
+    width: calc(var(--mock-width) - 2 * var(--mock-gutter) - 2px);
+    max-height: min(calc(var(--mock-height) - 6rem), calc(100dvh - 3rem));
+    margin: 0 auto;
+    border-radius: 1.5rem 1.5rem 2rem 2rem;
+  }
+}
