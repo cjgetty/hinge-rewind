@@ -43,6 +43,8 @@ export function ConversationChart({ timings }: { timings: readonly ConversationT
         x: { axis: null, domain: [0, 4] },
         y: { axis: null, domain: [0, Math.max(12, ...points.map(({ row }) => row))] },
         marks: [
+          Plot.ruleY([4, 8, 12], { stroke: '#b9c8a3', strokeOpacity: 0.55, strokeDasharray: '2 3' }),
+          Plot.text([4, 8, 12], { x: 0.08, y: (count) => count, text: (count) => String(count), dy: -5, textAnchor: 'start', fill: '#536248', fontSize: 9 }),
           Plot.ruleX([1, 2, 3], { stroke: '#b9c8a3' }),
           Plot.dot(points, { x: 'x', y: 'row', fill: 'color', r: 4 }),
         ],
@@ -57,7 +59,7 @@ export function ConversationChart({ timings }: { timings: readonly ConversationT
 
   const { first, reply } = buckets[selected]
   const replies = timings.filter(({ replyHours }) => replyHours !== undefined)
-  const withinDay = replies.filter(({ firstHours, replyHours }) => replyHours !== undefined && replyHours - firstHours <= 24).length
+  const withinDay = replies.filter(({ replyHours }) => replyHours !== undefined && replyHours <= 24).length
 
   return (
     <figure className="conversation-chart">
@@ -84,7 +86,7 @@ export function ConversationChart({ timings }: { timings: readonly ConversationT
         <div><dt>First replies</dt><dd>{reply}</dd></div>
       </dl>
       {replies.length > 0 && (
-        <p><strong>{withinDay} of {replies.length}</strong> first replies came within a day of the opener.</p>
+        <p><strong>{withinDay} of {replies.length}</strong> first replies arrived within a day of matching.</p>
       )}
     </figure>
   )
