@@ -146,13 +146,6 @@ button.primary-action { display: flex; align-items: center; justify-content: cen
 }
 .story-content .stats dt { color: var(--muted); font-size: 0.84rem; line-height: 1.25; }
 .story-content .stats dd { color: var(--stamp); letter-spacing: -0.06em; font-size: clamp(2.35rem, 11vw, 4.25rem); }
-.story-content .match-progress {
-  border-radius: 1rem;
-  border: 1px solid var(--line);
-  padding: 1rem;
-  background: #fffaf3bd;
-}
-.story-content .match-progress span { background: var(--stamp); }
 .story-content textarea, .story-content input:not([type="checkbox"]) { font-size: 1rem; border-color: var(--line); }
 .story-content .memory-editor { margin-block-end: 1rem; }
 .story-content .memory-editor > label { font-size: 0.85rem; font-weight: 650; }
