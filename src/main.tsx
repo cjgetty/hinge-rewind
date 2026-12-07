@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode, type PointerEvent } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode, type PointerEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import { countActivity } from './activityTotals'
 import { demoActivity } from './demoActivity'
@@ -14,7 +14,9 @@ import { RecapPass } from './RecapPass'
 import { ActivityPrint } from './ActivityPrint'
 import { ActivityCalendar } from './ActivityCalendar'
 import { ConversationChart } from './ConversationChart'
-import { DateJourney } from './DateJourney'
+
+
+const DateJourney = lazy(() => import('./DateJourney').then(({ DateJourney }) => ({ default: DateJourney })))
 
 const demoSideQuest = 'The date ended. My dumpling ranking began.'
 
@@ -132,7 +134,9 @@ function App() {
       available: matches.milestones.reportedDate > 0,
       content: <>
         <h1 tabIndex={-1}>And then you put your phone down.</h1>
-        <DateJourney matches={matches.journey} />
+        <Suspense fallback={<p role="status">Loading the date journey…</p>}>
+          <DateJourney matches={matches.journey} />
+        </Suspense>
       </>,
     },
     {
