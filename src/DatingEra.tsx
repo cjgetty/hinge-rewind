@@ -25,6 +25,7 @@ export function DatingEra({ headline, onChange, matchCount, onRemixSound }: Prop
   const [artwork, setArtwork] = useState<PrintFrame | null>(null)
   const [failed, setFailed] = useState(false)
   const poster = useRef<HTMLCanvasElement>(null)
+  const printOpener = useRef<HTMLButtonElement>(null)
   const printer = useRef<PrintArtwork | null>(null)
   const latestPrint = useRef({ style, seed })
   const frame = artwork?.style === style && artwork.seed === seed ? artwork : null
@@ -84,7 +85,7 @@ export function DatingEra({ headline, onChange, matchCount, onRemixSound }: Prop
           maxLength={72}
         />
       </div>
-      <button type="button" aria-haspopup="dialog" onClick={() => setShowPreview(true)}>
+      <button ref={printOpener} type="button" aria-haspopup="dialog" onClick={() => setShowPreview(true)}>
         Open Print Shop
       </button>
       {showPreview && (
@@ -100,7 +101,10 @@ export function DatingEra({ headline, onChange, matchCount, onRemixSound }: Prop
             onRemixSound()
             setSeed((value) => value + 1)
           }}
-          onClose={() => setShowPreview(false)}
+          onClose={() => {
+            setShowPreview(false)
+            printOpener.current?.focus({ preventScroll: true })
+          }}
         />
       )}
     </>
