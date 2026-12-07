@@ -1,0 +1,88 @@
+import { useEffect, useRef, useState } from 'react'
+import type { ActivityDay } from './activityTotals'
+
+const metrics = [
+  { key: 'like_sent', label: 'Likes' },
+  { key: 'pass', label: 'Passes' },
+] as const
+const weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+const formatDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+
+export function ActivityCalendar({ days }: { days: readonly ActivityDay[] }) {
+  const host = useRef<HTMLDivElement>(null)
+  const selection = useRef(0)
+  const [selected, setSelected] = useState(0)
+  const [metric, setMetric] = useState<ActivityDayMetric>('like_sent')
+
+  function select(index: number) {
+    selection.current = index
+    const chart = host.current
+    chart?.querySelector('[data-day-selected]')?.removeAttribute('data-day-selected')
+    chart?.querySelectorAll('g[aria-label="cell"] rect')[index]?.setAttribute('data-day-selected', '')
+    setSelected(index)
+  }
+
+  useEffect(() => {
+    const container = host.current
+    if (!container || days.length === 0) return
+    let active = true
+    void import('@observablehq/plot').then((Plot) => {
+      if (!active) return
+      const shift = (new Date(days[0].day).getUTCDay() + 6) % 7
+      const weeks = Math.ceil((days.length + shift) / 7)
+      const points = days.map((day, index) => ({
+        week: Math.floor((index + shift) / 7),
+        weekday: (index + shift) % 7,
+        count: day[metric],
+      }))
+      const chart = Plot.plot({
+        width: weeks * 24,
+        height: 168,
+        margin: 0,
+        x: { axis: null, domain: Array.from({ length: weeks }, (_, index) => index), padding: 0 },
+        y: { axis: null, domain: [0, 1, 2, 3, 4, 5, 6], padding: 0 },
+        color: { domain: [0, Math.max(1, ...points.map(({ count }) => count))], range: ['#463759', '#eff3a7'] },
+        marks: [Plot.cell(points, { x: 'week', y: 'weekday', fill: 'count', inset: 2, rx: 3 })],
+      })
+      chart.querySelectorAll('g[aria-label="cell"] rect').forEach((cell, index) => {
+        if (index === selection.current) cell.setAttribute('data-day-selected', '')
+        cell.addEventListener('click', () => select(index))
+      })
+      container.replaceChildren(chart)
+    }).catch(() => { /* Date controls still expose every daily count. */ })
+    return () => {
+      active = false
+      container.replaceChildren()
+    }
+  }, [days, metric])
+
+  if (days.length === 0) return null
+  const day = days[selected]
+  const count = day[metric]
+  const unit = metric === 'like_sent' ? 'like' : 'pass'
+  const label = count === 1 ? unit : metric === 'like_sent' ? 'likes' : 'passes'
+
+  return (
+    <figure className="activity-calendar">
+      <figcaption>
+        <strong>Your recap calendar</strong>
+        <div className="calendar-metrics" role="group" aria-label="Calendar activity">
+          {metrics.map(({ key, label }) => (
+            <button key={key} type="button" aria-pressed={metric === key} onClick={() => setMetric(key)}>{label}</button>
+          ))}
+        </div>
+      </figcaption>
+      <div className="calendar-grid" aria-hidden="true">
+        <div className="calendar-weekdays">{weekdays.map((day, index) => <span key={index}>{day}</span>)}</div>
+        <div ref={host} className="calendar-chart" />
+      </div>
+      <div className="calendar-controls">
+        <button type="button" aria-label="Previous day" disabled={selected === 0} onClick={() => select(selected - 1)}>‹</button>
+        <p aria-live="polite">{formatDate.format(new Date(day.day))} · {count} {label}</p>
+        <button type="button" aria-label="Next day" disabled={selected === days.length - 1} onClick={() => select(selected + 1)}>›</button>
+      </div>
+    </figure>
+  )
+}
+
+type ActivityDayMetric = (typeof metrics)[number]['key']

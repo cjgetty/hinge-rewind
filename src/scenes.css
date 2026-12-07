@@ -200,3 +200,39 @@
 .era-poster[data-live="true"] canvas { opacity: 1; }
 .era-poster[data-live="true"]::after { content: none; }
 [data-theme="era"] .era-poster[data-live="true"] > span { color: var(--era-highlight); }
+
+.activity-calendar {
+  margin: 1.1rem 0 0;
+  padding: 0.65rem 0.75rem 0.35rem;
+  border: 1px solid #ffffff48;
+  border-radius: 0.95rem;
+  background: #22172fea;
+}
+
+.activity-calendar figcaption, .calendar-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.activity-calendar figcaption strong { font-size: 0.82rem; }
+.calendar-metrics { display: flex; gap: 0.2rem; }
+.calendar-metrics button, .calendar-controls button {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.6rem;
+  border-color: transparent;
+  background: transparent;
+  color: #fff8ed;
+  font-size: 0.76rem;
+}
+
+.calendar-metrics button[aria-pressed="true"] { background: #eff3a7; color: #332042; }
+.calendar-grid { display: flex; align-items: stretch; gap: 0.32rem; margin-block: 0.15rem; }
+.calendar-weekdays { display: grid; grid-template-rows: repeat(7, 1fr); align-items: center; font-size: 0.61rem; color: #e7daeb; }
+.calendar-chart { width: min(100%, 19rem); min-width: 0; }
+.calendar-chart svg { display: block; width: auto; max-width: 100%; height: auto; background: transparent; }
+.calendar-chart rect { cursor: pointer; }
+.calendar-chart rect[data-day-selected] { stroke: #fff8ed; stroke-width: 1.5; }
+.calendar-controls button { min-width: 2.75rem; font-size: 1.1rem; }
+.activity-calendar .calendar-controls p { margin: 0; color: #fff8ed; font-size: 0.82rem; }
