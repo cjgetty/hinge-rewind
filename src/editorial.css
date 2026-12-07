@@ -15,7 +15,7 @@
 [data-theme="scroll"] .story-content .stats > div:first-child dd { color: #e8efaa; }
 [data-theme="scroll"] .story-content .stats > div:first-child dt { color: #f0e3f3; }
 [data-theme="scroll"] .story-content .stats > div:last-child { background: #e8efaa; border-color: transparent; }
-[data-theme="scroll"] .story-content .stats dd { font-size: clamp(2.8rem, 12vw, 5rem); }
+[data-theme="scroll"] .story-content .stats dd { font-size: clamp(2.8rem, 12cqw, 5rem); }
 .story-content .peak-time {
   display: flex;
   align-items: center;
@@ -41,7 +41,7 @@
   display: block;
   width: max-content;
   max-width: 100%;
-  font-size: clamp(6.6rem, 25vw, 10rem);
+  font-size: clamp(4.75rem, 26cqw, 7.5rem);
   line-height: 0.86;
   font-weight: 400;
   color: #80384f;
@@ -49,7 +49,7 @@
 }
 [data-theme="matches"] .story-content .stats { margin-top: 0.65rem; }
 [data-theme="matches"] .story-content .stats > div { border: 0; padding-inline: 0; background: transparent; min-height: unset; }
-[data-theme="matches"] .story-content .stats dd { font-size: clamp(2rem, 8vw, 3rem); }
+[data-theme="matches"] .story-content .stats dd { font-size: clamp(2rem, 8cqw, 3rem); }
 
 .prompt-reveal {
   margin: 1.4rem 0 0;
@@ -59,13 +59,13 @@
   box-shadow: inset 0 0 0 1px #d8c192;
 }
 .quote-mark { display: block; height: 2.7rem; color: #8d4d2b; font: 400 5rem/1 Georgia, serif; }
-.prompt-reveal blockquote { margin: 0.4rem 0 0.95rem; font: italic 400 clamp(1.65rem, 7.25vw, 2.7rem)/1.04 Georgia, serif; letter-spacing: -0.035em; }
+.prompt-reveal blockquote { margin: 0.4rem 0 0.95rem; font: italic 400 clamp(1.65rem, 7.25cqw, 2.7rem)/1.04 Georgia, serif; letter-spacing: -0.035em; }
 .prompt-reveal figcaption { border-top: 1px solid #b18b5e; padding-top: 0.7rem; font-size: 0.86rem; }
 .prompt-reveal figcaption span { color: #8d4d2b; margin-inline-end: 0.25rem; }
 
 
 [data-theme="dates"] .date-note { margin-block: 0.55rem 0; font-size: 0.75rem; }
-@media (max-width: 360px) {
+@container (max-width: 360px) {
   [data-theme="scroll"] .story-content .stats > div { min-height: 7.5rem; }
 }
 
@@ -91,7 +91,7 @@
 }
 .memory-slip blockquote {
   margin: 0;
-  font: italic 400 clamp(1.6rem, 7vw, 2.65rem)/1.13 Georgia, serif;
+  font: italic 400 clamp(1.6rem, 7cqw, 2.65rem)/1.13 Georgia, serif;
   letter-spacing: -0.035em;
   overflow-wrap: anywhere;
 }
@@ -128,7 +128,7 @@
 .era-poster > span { color: #e8efaa; font-size: 0.69rem; letter-spacing: 0.1em; font-weight: 750; }
 .era-poster > strong {
   max-width: 17ch;
-  font: 400 clamp(1.45rem, 6.5vw, 2.45rem)/1 Georgia, serif;
+  font: 400 clamp(1.45rem, 6.5cqw, 2.45rem)/1 Georgia, serif;
   letter-spacing: -0.04em;
   overflow-wrap: anywhere;
 }
@@ -159,30 +159,6 @@
 .ending button.primary-action { background: #e8efaa; color: #332042; }
 .ending p, .ending blockquote { color: #f3e7f4; }
 
-.cover-art {
-  background:
-    repeating-radial-gradient(ellipse at 90% 120%, #ebdbf023 0 1px, transparent 2px 12px),
-    radial-gradient(ellipse at 30% 105%, #a671b8 0, #573367 54%, #271632 94%);
-}
-
-.cover-stub--front {
-  align-content: center;
-  gap: 0.25rem;
-  background-color: #e8efaa;
-}
-
-.cover-stub--front .cover-ticket-caption {
-  font: 750 clamp(0.46rem, 1.8vw, 0.7rem)/1 system-ui, sans-serif;
-  letter-spacing: 0.15em;
-}
-
-.cover-stub--front .cover-ticket-number {
-  font-size: clamp(2rem, 9vw, 3.85rem);
-  letter-spacing: -0.09em;
-}
-
-.cover-ticket-number small { font: 750 0.55rem/1 system-ui, sans-serif; letter-spacing: 0.06em; }
-.cover-stub--back { background: repeating-linear-gradient(140deg, #f7c9c0 0 7px, #f0b9b1 8px 9px); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .match-tiles { margin: 1.25rem 0 0; }

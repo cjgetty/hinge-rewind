@@ -47,20 +47,27 @@ button.header-control span { margin-inline-start: 0.25rem; font-size: 1.2em; }
   min-height: clamp(10rem, 34svh, 20rem);
   border-radius: 1.35rem;
   isolation: isolate;
-  background: radial-gradient(ellipse at 55% 110%, #a76fba 2%, #664378 50%, #291838 92%);
+  background:
+    repeating-radial-gradient(ellipse at 90% 120%, #ebdbf023 0 1px, transparent 2px 12px),
+    radial-gradient(ellipse at 30% 105%, #a671b8 0, #573367 54%, #271632 94%);
 }
 .cover-orbit { position: absolute; width: 120%; aspect-ratio: 2.2; border: 1px solid #e8d8ef77; border-radius: 50%; transform: rotate(-24deg); }
 .cover-orbit--inner { width: 94%; transform: rotate(23deg); }
 .cover-stub { position: absolute; width: 43%; aspect-ratio: 1.43; border-radius: 0.75rem; }
-.cover-stub--back { background: #f6c5b9; transform: translate(-12%, -3%) rotate(-18deg); box-shadow: 0 0.7rem 2rem #1b102e44; }
+.cover-stub--back { background: repeating-linear-gradient(140deg, #f7c9c0 0 7px, #f0b9b1 8px 9px); transform: translate(-12%, -3%) rotate(-18deg); box-shadow: 0 0.7rem 2rem #1b102e44; }
 .cover-stub--front {
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 0 50%, #67417d 0 8px, transparent 9px), radial-gradient(circle at 100% 50%, #604073 0 8px, transparent 9px), var(--accent);
+  align-content: center;
+  gap: 0.25rem;
+  background: radial-gradient(circle at 0 50%, #67417d 0 8px, transparent 9px), radial-gradient(circle at 100% 50%, #604073 0 8px, transparent 9px), #e8efaa;
   transform: translate(15%, 4%) rotate(13deg);
   box-shadow: 0 0.7rem 1.6rem #1b102e55;
 }
-.cover-stub--front span { color: var(--purple); font: 400 clamp(3rem, 12vw, 5.5rem)/1 Georgia, serif; }
+.cover-stub--front span { color: var(--purple); }
+.cover-ticket-caption { font: 750 clamp(0.46rem, 1.8cqw, 0.7rem)/1 system-ui, sans-serif; letter-spacing: 0.15em; }
+.cover-ticket-number { font: 400 clamp(2rem, 9cqw, 3.85rem)/1 Georgia, serif; letter-spacing: -0.09em; }
+.cover-ticket-number small { font: 750 0.55rem/1 system-ui, sans-serif; letter-spacing: 0.06em; }
 .cover-spark { position: absolute; top: 16%; right: 15%; font-size: 1.6rem; color: #f8eab2; }
 .entry-copy { padding: 1.4rem 0 0.8rem; }
 .entry-copy h1 { font-size: clamp(3.5rem, 14.5cqw, 5rem); letter-spacing: -0.075em; line-height: 0.84; }
@@ -141,7 +148,7 @@ button.primary-action { display: flex; align-items: center; justify-content: cen
   padding: 0.9rem 0.75rem;
 }
 .story-content .stats dt { color: var(--muted); font-size: 0.84rem; line-height: 1.25; }
-.story-content .stats dd { color: var(--stamp); letter-spacing: -0.06em; font-size: clamp(2.35rem, 11vw, 4.25rem); }
+.story-content .stats dd { color: var(--stamp); letter-spacing: -0.06em; font-size: clamp(2.35rem, 11cqw, 4.25rem); }
 .story-content textarea, .story-content input:not([type="checkbox"]) { font-size: 1rem; border-color: var(--line); }
 .story-content .memory-editor { margin-block-end: 1rem; }
 .story-content .memory-editor > label { font-size: 0.85rem; font-weight: 650; }
