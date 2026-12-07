@@ -86,3 +86,10 @@ button.ink-toggle {
   background: radial-gradient(ellipse at var(--pass-light-x, 50%) var(--pass-light-y, 42%), #ffce924a, transparent 61%);
 }
 @media (prefers-reduced-motion: reduce) { .recap-pass::after { background: none; } }
+
+.print-output-actions { display: grid; gap: 0.45rem; }
+.print-output-actions:has(button + button) button + button {
+  background: transparent;
+  color: var(--purple);
+  border-color: #c9bacd;
+}

@@ -120,6 +120,11 @@ function SharePreview({ headline, matchCount, style, artwork, ready, failed, onS
   const canvas = useRef<HTMLCanvasElement>(null)
   const [includeMatches, setIncludeMatches] = useState(false)
   const [downloadError, setDownloadError] = useState(false)
+  const [shareError, setShareError] = useState(false)
+  const [shareFile, setShareFile] = useState<File | null>(null)
+  const [sharing, setSharing] = useState(false)
+  const fileName = 'hinge-rewind-dating-era.png'
+  const supportsSharing = typeof navigator.share === 'function' && typeof navigator.canShare === 'function'
   const title = headline || eraHeadlines[0]
 
   useEffect(() => {
@@ -183,7 +188,20 @@ function SharePreview({ headline, matchCount, style, artwork, ready, failed, onS
     if (includeMatches) context.fillText(matchLabel, 64, 593)
     context.font = '21px system-ui'
     context.fillText('Hinge Rewind · Fictional demo', 64, 657)
-  }, [title, includeMatches, matchLabel, artwork])
+
+    setShareFile(null)
+    setShareError(false)
+    if (!supportsSharing || (!ready && !failed)) return
+
+    // Prepare the exact rendered PNG ahead of the tap so share retains user activation.
+    let current = true
+    context.canvas.toBlob((blob) => {
+      if (!blob || !current) return
+      const file = new File([blob], fileName, { type: 'image/png' })
+      if (navigator.canShare({ files: [file] })) setShareFile(file)
+    }, 'image/png')
+    return () => { current = false }
+  }, [title, includeMatches, matchLabel, artwork, ready, failed, supportsSharing, fileName])
 
   useEffect(() => {
     if (!artwork || matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -193,6 +211,19 @@ function SharePreview({ headline, matchCount, style, artwork, ready, failed, onS
     )
     return () => frame?.cancel()
   }, [artwork])
+
+  async function share() {
+    if (!shareFile || sharing) return
+    setShareError(false)
+    setSharing(true)
+    try {
+      await navigator.share({ files: [shareFile] })
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) setShareError(true)
+    } finally {
+      setSharing(false)
+    }
+  }
 
   function download() {
     setDownloadError(false)
@@ -204,7 +235,7 @@ function SharePreview({ headline, matchCount, style, artwork, ready, failed, onS
       const url = URL.createObjectURL(image)
       const link = document.createElement('a')
       link.href = url
-      link.download = 'hinge-rewind-dating-era.png'
+      link.download = fileName
       link.click()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     }, 'image/png')
@@ -242,7 +273,11 @@ function SharePreview({ headline, matchCount, style, artwork, ready, failed, onS
         aria-label={includeMatches ? `${title}. ${matchLabel}.` : title}
       />
       </div>
-      <button className="primary-action" type="button" disabled={!ready && !failed} onClick={download}>Download share card</button>
+      <div className="print-output-actions">
+        {shareFile && <button className="primary-action" type="button" disabled={sharing} onClick={share}>Share print</button>}
+        <button className="primary-action" type="button" disabled={!ready && !failed} onClick={download}>Download share card</button>
+      </div>
+      {shareError && <p role="alert">Couldn’t open sharing. You can still download the print.</p>}
         {failed && <p role="status">The classic print is available to download.</p>}
         {downloadError && <p role="alert">The image couldn’t be saved. Try downloading it again.</p>}
       </div>
