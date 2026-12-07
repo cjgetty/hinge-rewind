@@ -1,6 +1,7 @@
 type Match = {
   id: string
   day: string
+  portrait?: number
   initialLike: 'sent' | 'received' | 'unknown'
   firstMessageDay?: string
   firstMessageSender?: 'you' | 'match'
@@ -12,6 +13,7 @@ type Match = {
 export const demoMatches: readonly Match[] = Array.from({ length: 32 }, (_, index) => ({
   id: `match-${index + 1}`,
   day: `2026-10-${String(index % 28 + 1).padStart(2, '0')}`,
+  portrait: index < 3 ? index + 1 : undefined,
   initialLike: index < 19 ? 'sent' : 'received',
   firstMessageDay: index < 24 ? '2026-10-29' : undefined,
   firstMessageSender: index < 15 ? 'you' : 'match',
@@ -28,6 +30,8 @@ export function countMatches(
   const seen = new Set<string>()
   const breakdown = { sent: 0, received: 0, unknown: 0 }
 
+  const portraits: number[] = []
+  const datePortraits: number[] = []
   const milestones = { started: 0, startedByYou: 0, replied: 0, reportedDate: 0, wouldSeeAgain: 0 }
 
   for (const match of matches) {
@@ -36,6 +40,7 @@ export function countMatches(
     }
 
     seen.add(match.id)
+    if (match.portrait !== undefined) portraits.push(match.portrait)
     breakdown[match.initialLike] += 1
 
     const { firstMessageDay, replyDay, reportedDateDay, followUp } = match
@@ -48,11 +53,12 @@ export function countMatches(
 
     if (!reportedDateDay || reportedDateDay < replyDay || reportedDateDay >= endDayExclusive) continue
     milestones.reportedDate += 1
+    if (match.portrait !== undefined) datePortraits.push(match.portrait)
 
     if (followUp?.wouldSeeAgain && followUp.day >= reportedDateDay && followUp.day < endDayExclusive) {
       milestones.wouldSeeAgain += 1
     }
   }
 
-  return { total: seen.size, ...breakdown, milestones }
+  return { total: seen.size, ...breakdown, milestones, portraits, datePortraits }
 }

@@ -10,7 +10,7 @@ export const quietActivity: readonly ActivityEvent[] = days.flatMap((day, index)
 })
 
 export const quietMatches: typeof demoMatches = [
-  { id: 'quiet-match-1', day: '2026-10-18', initialLike: 'sent' },
+  { id: 'quiet-match-1', portrait: 3, day: '2026-10-18', initialLike: 'sent' },
 ]
 
 export const quietSideQuest = 'I never sent the coffee invite, but I found a new Sunday spot for myself.'
