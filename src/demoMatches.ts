@@ -1,5 +1,8 @@
 export type MatchTile = { id: string; initialLike: Match['initialLike']; portrait?: number }
 
+export type JourneyStage = 'matched' | 'started' | 'replied' | 'date' | 'again'
+export type JourneyMatch = Pick<MatchTile, 'id' | 'portrait'> & { stage: JourneyStage }
+
 type Match = {
   id: string
   day: string
@@ -48,7 +51,7 @@ export function countMatches(
   const tiles: MatchTile[] = []
   const conversations: ConversationTiming[] = []
   const cutoff = Date.parse(endDayExclusive)
-  const datePortraits: number[] = []
+  const journey: JourneyMatch[] = []
   const milestones = { started: 0, startedByYou: 0, replied: 0, reportedDate: 0, wouldSeeAgain: 0 }
 
   for (const match of matches) {
@@ -59,6 +62,8 @@ export function countMatches(
     seen.add(match.id)
     tiles.push({ id: match.id, initialLike: match.initialLike, portrait: match.portrait })
     breakdown[match.initialLike] += 1
+    const journeyMatch: JourneyMatch = { id: match.id, portrait: match.portrait, stage: 'matched' }
+    journey.push(journeyMatch)
 
     const matchedAt = Date.parse(match.day)
     const firstAt = Date.parse(match.firstMessageAt ?? '')
@@ -66,21 +71,24 @@ export function countMatches(
     const { reportedDateDay, followUp } = match
     if (!Number.isFinite(firstAt) || firstAt < matchedAt || firstAt >= cutoff) continue
     milestones.started += 1
+    journeyMatch.stage = 'started'
     if (match.firstMessageSender === 'you') milestones.startedByYou += 1
 
     const hasReply = Number.isFinite(replyAt) && replyAt >= firstAt && replyAt < cutoff
     conversations.push({ firstHours: (firstAt - matchedAt) / hour, replyHours: hasReply ? (replyAt - matchedAt) / hour : undefined })
     if (!hasReply) continue
     milestones.replied += 1
+    journeyMatch.stage = 'replied'
 
     if (!reportedDateDay || Date.parse(reportedDateDay) < replyAt || reportedDateDay >= endDayExclusive) continue
     milestones.reportedDate += 1
-    if (match.portrait !== undefined) datePortraits.push(match.portrait)
+    journeyMatch.stage = 'date'
 
     if (followUp?.wouldSeeAgain && followUp.day >= reportedDateDay && followUp.day < endDayExclusive) {
       milestones.wouldSeeAgain += 1
+      journeyMatch.stage = 'again'
     }
   }
 
-  return { total: seen.size, ...breakdown, milestones, tiles, datePortraits, conversations }
+  return { total: seen.size, ...breakdown, milestones, tiles, journey, conversations, datePortraits: journey.flatMap(({ portrait, stage }) => portrait !== undefined && (stage === 'date' || stage === 'again') ? [portrait] : []) }
 }
