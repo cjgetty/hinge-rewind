@@ -210,3 +210,8 @@ html:has(.share-sheet[open]) { overflow: hidden; }
   }
   .recap-card[data-dragging="true"] { transition: none; }
 }
+
+.app-header-actions { display: flex; align-items: center; gap: 0.15rem; }
+.app-header-actions .header-control { white-space: nowrap; }
+.sound-control[aria-pressed="true"] { background: #e8efaa; color: var(--purple); }
+.app-header .sound-control { padding-inline: 0.6rem; }

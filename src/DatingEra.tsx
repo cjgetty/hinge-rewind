@@ -15,9 +15,10 @@ type Props = {
   matchCount: number
   headline: string
   onChange: (headline: string) => void
+  onRemixSound: () => void
 }
 
-export function DatingEra({ headline, onChange, matchCount }: Props) {
+export function DatingEra({ headline, onChange, matchCount, onRemixSound }: Props) {
   const [showPreview, setShowPreview] = useState(false)
   const [style, setStyle] = useState<PrintStyle>('Orbit')
   const [seed, setSeed] = useState(1)
@@ -95,7 +96,10 @@ export function DatingEra({ headline, onChange, matchCount }: Props) {
           ready={Boolean(frame)}
           failed={failed}
           onStyle={setStyle}
-          onRemix={() => setSeed((value) => value + 1)}
+          onRemix={() => {
+            onRemixSound()
+            setSeed((value) => value + 1)
+          }}
           onClose={() => setShowPreview(false)}
         />
       )}

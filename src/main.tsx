@@ -11,6 +11,7 @@ import { quietActivity, quietMatches, quietSideQuest } from './quietHistory'
 import './style.css'
 
 import { RecapPass } from './RecapPass'
+import { createRecapAudio, type RecapCue } from './recapAudio'
 import { ActivityPrint } from './ActivityPrint'
 import { ActivityCalendar } from './ActivityCalendar'
 import { ConversationChart } from './ConversationChart'
@@ -41,6 +42,28 @@ type Card = { title: string; theme: string; backdrop?: string; content: ReactNod
 
 function App() {
   const [step, setStep] = useState(-1)
+  const [sound, setSound] = useState(false)
+  const audio = useRef<ReturnType<typeof createRecapAudio>>(null)
+
+  useEffect(() => () => audio.current?.dispose(), [])
+
+  function toggleSound() {
+    if (sound) {
+      audio.current?.dispose()
+      audio.current = null
+    }
+    setSound(!sound)
+  }
+
+  function play(cue: RecapCue) {
+    if (!sound) return
+    try {
+      audio.current ??= createRecapAudio()
+      audio.current?.play(cue)
+    } catch {
+      // Optional audio never blocks the recap interaction.
+    }
+  }
   const [activityOnly, setActivityOnly] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const [history, setHistory] = useState<History>('busy')
@@ -135,7 +158,7 @@ function App() {
       content: <>
         <h1 tabIndex={-1}>And then you put your phone down.</h1>
         <Suspense fallback={<p role="status">Loading the date journey…</p>}>
-          <DateJourney matches={matches.journey} />
+          <DateJourney matches={matches.journey} onStamp={() => play('stamp')} />
         </Suspense>
       </>,
     },
@@ -180,7 +203,7 @@ function App() {
       title: 'Your Dating Era',
       theme: 'era',
       personal: true,
-      content: <DatingEra headline={headline} onChange={setHeadline} matchCount={matches.total} />,
+      content: <DatingEra headline={headline} onChange={setHeadline} matchCount={matches.total} onRemixSound={() => play('remix')} />,
     },
     {
       title: 'The Next Episode',
@@ -251,6 +274,10 @@ function App() {
     <main className="phone" ref={shell}>
       <header className="app-header">
         <span className="app-name"><span className="rewind-mark" aria-hidden="true">↶</span> Rewind</span>
+        <div className="app-header-actions">
+          <button className="header-control sound-control" type="button" aria-label="Sound effects" aria-pressed={sound} onClick={toggleSound}>
+            Sound {sound ? 'on' : 'off'}
+          </button>
         {step === -1 ? (
           <button className="header-control" type="button" aria-expanded={showSettings} onClick={() => setShowSettings(!showSettings)}>
             {showSettings ? 'Done' : 'Demo options'}
@@ -258,10 +285,11 @@ function App() {
         ) : (
           <button className="header-control" type="button" onClick={() => setStep(-1)}>Close <span aria-hidden="true">×</span></button>
         )}
+        </div>
       </header>
       {step === -1 && (
         <section className="entry">
-          <RecapPass days={earlyPause ? 41 : 90} />
+          <RecapPass days={earlyPause ? 41 : 90} onFlip={() => play('flip')} />
           <div className="entry-copy">
             <h1 tabIndex={-1}>Hinge<br />Rewind.</h1>
             <p>The likes, the lines, and the times you actually met.</p>

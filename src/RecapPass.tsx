@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import type { PassScene } from './passScene'
 
-export function RecapPass({ days }: { days: number }) {
+export function RecapPass({ days, onFlip }: { days: number; onFlip: () => void }) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<PassScene | null>(null)
   const dragStart = useRef<{ id: number; x: number; y: number } | null>(null)
@@ -75,7 +75,7 @@ export function RecapPass({ days }: { days: number }) {
       <div className="pass-renderer" ref={host} aria-hidden="true" />
       <div className="pass-controls">
         {ready && <span>Drag to tilt</span>}
-        <button type="button" aria-pressed={showBack} onClick={() => setShowBack(!showBack)}>
+        <button type="button" aria-pressed={showBack} onClick={() => { onFlip(); setShowBack(!showBack) }}>
           <span aria-hidden="true">↻</span> Flip pass
         </button>
       </div>

@@ -12,7 +12,7 @@ const stages = [
 
 const rank = Object.fromEntries(stages.map(({ id }, index) => [id, index])) as Record<JourneyStage, number>
 
-export function DateJourney({ matches }: { matches: readonly JourneyMatch[] }) {
+export function DateJourney({ matches, onStamp }: { matches: readonly JourneyMatch[]; onStamp: () => void }) {
   const [step, setStep] = useState(0)
   const clip = useId()
   const reducedMotion = useReducedMotion()
@@ -67,7 +67,10 @@ export function DateJourney({ matches }: { matches: readonly JourneyMatch[] }) {
       </svg>
       <div className="journey-steps" role="group" aria-label="Match journey stage">
         {stages.map(({ id, label }, index) => (
-          <button key={id} type="button" aria-pressed={step === index} onClick={() => setStep(index)}>
+          <button key={id} type="button" aria-pressed={step === index} onClick={() => {
+            if (id === 'again' && step !== index && counts[index] > 0) onStamp()
+            setStep(index)
+          }}>
             <strong>{counts[index]}</strong><span>{label}</span>
           </button>
         ))}
