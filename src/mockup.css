@@ -1,6 +1,6 @@
 .device-status, .device-buttons, .device-home { display: none; }
 
-@media (min-width: 40rem) {
+@media (min-width: 40rem) and (min-height: 46rem) {
   :root {
     --mock-width: clamp(20rem, calc((100dvh - 3.25rem) * 0.47), 24.75rem);
     --mock-height: calc(var(--mock-width) * 2.12);
@@ -96,7 +96,7 @@
   }
 }
 
-@media (min-width: 40rem) {
+@media (min-width: 40rem) and (min-height: 46rem) {
   .share-sheet::backdrop {
     clip-path: inset(
       max(0px, calc((100dvh - var(--mock-height)) / 2 + var(--mock-gutter)))
