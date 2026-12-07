@@ -13,6 +13,7 @@ import './style.css'
 import { RecapPass } from './RecapPass'
 import { ActivityPrint } from './ActivityPrint'
 import { ActivityCalendar } from './ActivityCalendar'
+import { ConversationChart } from './ConversationChart'
 
 const demoSideQuest = 'The date ended. My dumpling ranking began.'
 
@@ -146,11 +147,7 @@ function App() {
       available: matches.milestones.started > 0,
       content: <>
         <h1 tabIndex={-1}>Someone broke the ice.</h1>
-        <dl className="chat-stats">
-          <div><dt>Conversations started</dt><dd>{matches.milestones.started}</dd></div>
-          <div><dt>Went both ways</dt><dd>{matches.milestones.replied}</dd></div>
-        </dl>
-        <p className="chat-note">You broke the ice in <strong>{matches.milestones.startedByYou}</strong>.</p>
+        <ConversationChart timings={matches.conversations} />
       </>,
     },
     {
