@@ -215,3 +215,8 @@ html:has(.share-sheet[open]) { overflow: hidden; }
 .app-header-actions .header-control { white-space: nowrap; }
 .sound-control[aria-pressed="true"] { background: #e8efaa; color: var(--purple); }
 .app-header .sound-control { padding-inline: 0.6rem; }
+
+@media (max-width: 360px) {
+  .app-header { padding-inline: 0.75rem; gap: 0.35rem; }
+  .app-header-actions .header-control { padding-inline: 0.4rem; font-size: 0.76rem; }
+}
