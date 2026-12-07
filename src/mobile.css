@@ -224,3 +224,13 @@ html:has(.share-sheet[open]) { overflow: hidden; }
 @media (min-width: 40rem) and (max-height: calc(46rem - 1px)) {
   .phone > * { box-sizing: border-box; width: 100%; max-width: 36rem; margin-inline: auto; }
 }
+.story-actions {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  flex-shrink: 0;
+  margin: 0 -1.35rem calc(-1 * max(1.5rem, env(safe-area-inset-bottom)));
+  padding: 0.65rem 1.35rem max(0.75rem, env(safe-area-inset-bottom));
+  background: var(--story-footer, var(--paper));
+  box-shadow: 0 -1px #241e2920;
+}
