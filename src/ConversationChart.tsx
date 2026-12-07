@@ -7,6 +7,8 @@ const windows = [
   { label: '1–3d', description: 'After one day, within three days', limit: 72 },
   { label: '3d+', description: 'After three days', limit: Infinity },
 ]
+const plotWidth = 320
+const plotHeight = 138
 const colors = { first: '#405840', reply: '#9b4f69' }
 
 export function ConversationChart({ timings }: { timings: readonly ConversationTiming[] }) {
@@ -32,8 +34,8 @@ export function ConversationChart({ timings }: { timings: readonly ConversationT
         ...Array.from({ length: reply }, (_, row) => ({ x: index + 0.65, row: row + 1, color: colors.reply })),
       ])
       const chart = Plot.plot({
-        width: 320,
-        height: 138,
+        width: plotWidth,
+        height: plotHeight,
         marginTop: 8,
         marginBottom: 8,
         marginLeft: 0,
@@ -62,7 +64,7 @@ export function ConversationChart({ timings }: { timings: readonly ConversationT
       <figcaption>How long after matching?</figcaption>
       <div className="conversation-plot-wrap" aria-hidden="true">
         <div className="conversation-window-highlight" style={{ insetInlineStart: `${selected * 25}%` }} />
-        <div className="conversation-plot" ref={host} />
+        <div className="conversation-plot" ref={host} style={{ aspectRatio: `${plotWidth} / ${plotHeight}` }} />
       </div>
       <div className="conversation-windows" role="group" aria-label="Time after matching">
         {windows.map(({ label, description }, index) => (

@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MatchTile } from './demoMatches'
 
+const columns = 8
+const cellSize = 40
+const width = columns * cellSize
+
 const groups = [
   { id: 'sent', label: 'From likes you sent', color: '#80384f' },
   { id: 'received', label: 'From likes you received', color: '#e6a4b2' },
@@ -10,6 +14,8 @@ const groups = [
 export function MatchTiles({ tiles }: { tiles: readonly MatchTile[] }) {
   const host = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
+  const rows = Math.ceil(tiles.length / columns)
+  const height = rows * cellSize
   const breakdown = groups.map((group) => ({
     ...group,
     count: tiles.filter((tile) => tile.initialLike === group.id).length,
@@ -21,8 +27,6 @@ export function MatchTiles({ tiles }: { tiles: readonly MatchTile[] }) {
     let active = true
     void import('@observablehq/plot').then((Plot) => {
       if (!active) return
-      const columns = 8
-      const rows = Math.ceil(tiles.length / columns)
       const points = groups.flatMap(({ id, color }) => tiles
         .filter(({ initialLike }) => initialLike === id)
         .map((tile) => ({ ...tile, color })))
@@ -34,8 +38,8 @@ export function MatchTiles({ tiles }: { tiles: readonly MatchTile[] }) {
 
       const portraitPoints = points.filter(({ portrait }) => portrait !== undefined)
       const chart = Plot.plot({
-        width: 320,
-        height: rows * 40,
+        width,
+        height,
         margin: 0,
         x: { axis: null, domain: Array.from({ length: columns }, (_, i) => i), padding: 0 },
         y: { axis: null, domain: Array.from({ length: rows }, (_, i) => i), padding: 0 },
@@ -67,11 +71,11 @@ export function MatchTiles({ tiles }: { tiles: readonly MatchTile[] }) {
       active = false
       container.replaceChildren()
     }
-  }, [tiles])
+  }, [tiles, rows, height])
 
   return (
     <figure className="match-tiles">
-      {tiles.length > 0 && <div className="match-tile-chart" ref={host} aria-hidden="true" data-ready={ready} />}
+      {tiles.length > 0 && <div className="match-tile-chart" ref={host} aria-hidden="true" data-ready={ready} style={{ aspectRatio: `${width} / ${height}` }} />}
       <figcaption>
         <dl className="match-tile-key">
           {breakdown.map(({ id, color, label, count }) => (

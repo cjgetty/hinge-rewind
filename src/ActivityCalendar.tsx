@@ -6,6 +6,7 @@ const metrics = [
   { key: 'pass', label: 'Passes' },
 ] as const
 const shades = ['#463759', '#eff3a7']
+const cellSize = 24
 const weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 const formatDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 
@@ -16,6 +17,11 @@ export function ActivityCalendar({ days }: { days: readonly ActivityDay[] }) {
   const [metric, setMetric] = useState<ActivityDayMetric>('like_sent')
 
   const peak = days.reduce((max, day) => Math.max(max, day[metric]), 0)
+
+  const shift = days.length ? (new Date(days[0].day).getUTCDay() + 6) % 7 : 0
+  const weeks = Math.ceil((days.length + shift) / 7)
+  const width = weeks * cellSize
+  const height = weekdays.length * cellSize
 
   function select(index: number) {
     selection.current = index
@@ -31,16 +37,14 @@ export function ActivityCalendar({ days }: { days: readonly ActivityDay[] }) {
     let active = true
     void import('@observablehq/plot').then((Plot) => {
       if (!active) return
-      const shift = (new Date(days[0].day).getUTCDay() + 6) % 7
-      const weeks = Math.ceil((days.length + shift) / 7)
       const points = days.map((day, index) => ({
         week: Math.floor((index + shift) / 7),
         weekday: (index + shift) % 7,
         count: day[metric],
       }))
       const chart = Plot.plot({
-        width: weeks * 24,
-        height: 168,
+        width,
+        height,
         margin: 0,
         x: { axis: null, domain: Array.from({ length: weeks }, (_, index) => index), padding: 0 },
         y: { axis: null, domain: [0, 1, 2, 3, 4, 5, 6], padding: 0 },
@@ -57,7 +61,7 @@ export function ActivityCalendar({ days }: { days: readonly ActivityDay[] }) {
       active = false
       container.replaceChildren()
     }
-  }, [days, metric, peak])
+  }, [days, metric, peak, shift, weeks, width, height])
 
   if (days.length === 0) return null
   const day = days[selected]
@@ -77,7 +81,7 @@ export function ActivityCalendar({ days }: { days: readonly ActivityDay[] }) {
       </figcaption>
       <div className="calendar-grid" aria-hidden="true">
         <div className="calendar-weekdays">{weekdays.map((day, index) => <span key={index}>{day}</span>)}</div>
-        <div ref={host} className="calendar-chart" />
+        <div ref={host} className="calendar-chart" style={{ width, aspectRatio: `${width} / ${height}` }} />
       </div>
       {peak > 0 && (
         <div className="calendar-scale" aria-label={`Color scale: zero to ${peak} per day`}>

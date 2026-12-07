@@ -186,7 +186,7 @@
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .match-tiles { margin: 1.25rem 0 0; }
-.match-tile-chart { min-height: 2.5rem; }
+.match-tile-chart { width: 100%; }
 .match-tile-chart svg { display: block; width: 100%; height: auto; background: transparent; }
 .match-tile-key { display: grid; gap: 0.42rem; margin: 0.85rem 0 0.5rem; }
 .match-tile-key > div, .match-tile-key dt { display: flex; align-items: center; gap: 0.5rem; }
@@ -208,7 +208,7 @@
 
 .conversation-chart { margin: 1.15rem 0 0; padding: 0.8rem; border: 1px solid #b9c8a3; border-radius: 1rem; background: #f6f7ec; }
 .conversation-chart figcaption { font-size: 0.82rem; font-weight: 700; }
-.conversation-plot { min-height: 6rem; }
+.conversation-plot { width: 100%; }
 .conversation-plot svg { display: block; width: 100%; height: auto; background: transparent; }
 .conversation-windows { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.2rem; }
 .conversation-windows button { min-height: 2.75rem; padding: 0.25rem; width: 100%; font-size: 0.75rem; border-color: transparent; background: transparent; color: #314634; }
