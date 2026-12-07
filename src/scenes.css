@@ -251,3 +251,23 @@
 
 .recap-card[data-theme="scroll"] { --story-footer: #251831; }
 .recap-card[data-theme="era"] { --story-footer: var(--era-ink); }
+
+[data-theme="scroll"] .story-content,
+[data-theme="chat"] .story-content { justify-content: flex-start; padding-block-start: 0.5rem; }
+[data-theme="scroll"] .story-content .stats { gap: 0.5rem; margin-block-start: 0.85rem; }
+[data-theme="scroll"] .story-content .stats > div { min-height: 0; gap: 0.28rem; padding: 0.55rem 0.65rem; }
+[data-theme="scroll"] .story-content .stats dd { font-size: clamp(1.9rem, 8cqw, 2.8rem); }
+[data-theme="scroll"] .activity-calendar { margin-block-start: 0.65rem; }
+[data-theme="scroll"] .peak-time { margin-block-start: 0.4rem; padding-block: 0.2rem; }
+.calendar-body { max-width: 100%; margin-inline: auto; }
+.calendar-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr); }
+.calendar-weekdays { margin-block-start: 1rem; }
+.calendar-months { position: relative; height: 1rem; color: #e7daeb; font-size: 0.66rem; }
+.calendar-months span { position: absolute; }
+.calendar-chart { max-width: none; }
+.calendar-controls p { text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .ink-backdrop[data-ready="true"] { animation-name: ink-settle-quiet; }
+}
+.ink-backdrop[data-ready="true"] { opacity: 0.27; }
+@keyframes ink-settle-quiet { from { opacity: 0; transform: scale(1.06); } to { opacity: 0.27; transform: scale(1); } }

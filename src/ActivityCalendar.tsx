@@ -7,6 +7,7 @@ const metrics = [
 ] as const
 const shades = ['#463759', '#eff3a7']
 const cellSize = 24
+const monthName = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' })
 const weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 const formatDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 
@@ -65,6 +66,9 @@ export function ActivityCalendar({ days }: { days: readonly ActivityDay[] }) {
 
   if (days.length === 0) return null
   const day = days[selected]
+  const months = days.flatMap(({ day }, index) => index === 0 || day.endsWith('-01')
+    ? [{ label: monthName.format(new Date(day)), week: Math.floor((index + shift) / 7) }]
+    : [])
   const count = day[metric]
   const unit = metric === 'like_sent' ? 'like' : 'pass'
   const label = count === 1 ? unit : metric === 'like_sent' ? 'likes' : 'passes'
@@ -79,9 +83,17 @@ export function ActivityCalendar({ days }: { days: readonly ActivityDay[] }) {
           ))}
         </div>
       </figcaption>
+      <div className="calendar-body" style={{ width: width + 16 }}>
       <div className="calendar-grid" aria-hidden="true">
         <div className="calendar-weekdays">{weekdays.map((day, index) => <span key={index}>{day}</span>)}</div>
-        <div ref={host} className="calendar-chart" style={{ width, aspectRatio: `${width} / ${height}` }} />
+        <div className="calendar-weeks">
+          <div className="calendar-months">
+            {months.map(({ label, week }) => (
+              <span key={label} style={{ insetInlineStart: `${week / weeks * 100}%` }}>{label}</span>
+            ))}
+          </div>
+          <div ref={host} className="calendar-chart" style={{ aspectRatio: `${width} / ${height}` }} />
+        </div>
       </div>
       {peak > 0 && (
         <div className="calendar-scale" aria-label={`Color scale: zero to ${peak} per day`}>
@@ -92,6 +104,7 @@ export function ActivityCalendar({ days }: { days: readonly ActivityDay[] }) {
         <button type="button" aria-label="Previous day" disabled={selected === 0} onClick={() => select(selected - 1)}>‹</button>
         <p aria-live="polite">{formatDate.format(new Date(day.day))} · {count} {label}</p>
         <button type="button" aria-label="Next day" disabled={selected === days.length - 1} onClick={() => select(selected + 1)}>›</button>
+      </div>
       </div>
     </figure>
   )
