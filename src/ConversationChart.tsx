@@ -60,7 +60,10 @@ export function ConversationChart({ timings }: { timings: readonly ConversationT
   return (
     <figure className="conversation-chart">
       <figcaption>How long after matching?</figcaption>
-      <div className="conversation-plot" ref={host} aria-hidden="true" />
+      <div className="conversation-plot-wrap" aria-hidden="true">
+        <div className="conversation-window-highlight" style={{ insetInlineStart: `${selected * 25}%` }} />
+        <div className="conversation-plot" ref={host} />
+      </div>
       <div className="conversation-windows" role="group" aria-label="Time after matching">
         {windows.map(({ label, description }, index) => (
           <button

@@ -223,3 +223,17 @@
 @media (prefers-reduced-motion: no-preference) {
   .conversation-plot svg { animation: match-tile-settle 360ms ease-out both; }
 }
+
+.conversation-plot-wrap { position: relative; isolation: isolate; }
+.conversation-window-highlight {
+  position: absolute;
+  inset-block: 0;
+  width: 25%;
+  z-index: -1;
+  border-radius: 0.65rem;
+  background: #dce7ca;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .conversation-window-highlight { transition: inset-inline-start 220ms ease-out; }
+}
