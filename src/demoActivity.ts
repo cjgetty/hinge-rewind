@@ -13,11 +13,17 @@ function createEvents(
 ): ActivityEvent[] {
   const firstDate = Date.parse(firstDay)
 
+  const activeDays = Array.from({ length: span }, (_, day) => day)
+    .filter(day => (day * 17 + Math.floor(day / 7) * 7) % 23 < (kind === 'pass' ? 16 : 11))
+  const weightedDays = activeDays.flatMap(day => Array.from({
+    length: 1 + ((day * 11 + 3) % 7),
+  }, () => day))
+
   return Array.from({ length: count }, (_, index) => ({
     id: `${kind}-${index + 1}`,
     kind,
     hour: kind === 'like_sent' ? (index % 7 === 5 ? 21 : 17 + index % 5) : undefined,
-    day: new Date(firstDate + (index % span) * 86_400_000)
+    day: new Date(firstDate + (weightedDays[(index * 37 + 19) % weightedDays.length] ?? 0) * 86_400_000)
       .toISOString()
       .slice(0, 10),
   }))
