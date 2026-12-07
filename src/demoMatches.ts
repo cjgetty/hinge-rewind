@@ -90,5 +90,5 @@ export function countMatches(
     }
   }
 
-  return { total: seen.size, ...breakdown, milestones, tiles, journey, conversations, datePortraits: journey.flatMap(({ portrait, stage }) => portrait !== undefined && (stage === 'date' || stage === 'again') ? [portrait] : []) }
+  return { total: seen.size, ...breakdown, milestones, tiles, journey, conversations }
 }

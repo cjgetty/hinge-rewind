@@ -14,27 +14,9 @@ import { RecapPass } from './RecapPass'
 import { ActivityPrint } from './ActivityPrint'
 import { ActivityCalendar } from './ActivityCalendar'
 import { ConversationChart } from './ConversationChart'
+import { DateJourney } from './DateJourney'
 
 const demoSideQuest = 'The date ended. My dumpling ranking began.'
-
-function MatchPortraits({ portraits, dates = false }: { portraits: readonly number[]; dates?: boolean }) {
-  return (
-    <figure className="match-portraits" data-placement={dates ? 'dates' : 'matches'}>
-      <div className="match-portrait-stack" aria-hidden="true">
-        {portraits.slice(0, 3).map((portrait) => (
-          <img
-            key={portrait}
-            src={`${import.meta.env.BASE_URL}matches/match-${portrait}.jpg`}
-            width={360}
-            height={360}
-            alt=""
-          />
-        ))}
-      </div>
-      <figcaption>{dates ? 'A few people you met in this recap' : portraits.length === 1 ? 'Fictional match portrait' : 'Fictional match portraits'}</figcaption>
-    </figure>
-  )
-}
 
 function Stats({ items }: { items: [string, number][] }) {
   return (
@@ -103,12 +85,6 @@ function App() {
     setStep(0)
   }
 
-  const matchProgress: [string, number][] = [
-    ['Matches', matches.total],
-    ['Conversations started', matches.milestones.started],
-    ['Two-way conversations', matches.milestones.replied],
-  ]
-
   const cards: Card[] = [
     {
       title: 'The Great Scroll',
@@ -156,28 +132,7 @@ function App() {
       available: matches.milestones.reportedDate > 0,
       content: <>
         <h1 tabIndex={-1}>And then you put your phone down.</h1>
-        <dl className="match-progress">
-          {matchProgress.map(([label, count], index) => (
-            <div key={label} style={{ animationDelay: `${index * 85}ms` }}>
-              <dt>{label}</dt>
-              <dd>{count}</dd>
-              <span aria-hidden="true" style={{ width: `${(count / (matches.total || 1)) * 100}%` }} />
-            </div>
-          ))}
-        </dl>
-        <dl className="date-ticket">
-          <div>
-            <p aria-hidden="true">We Met</p>
-            <dt>Dates reported</dt>
-            <dd>{matches.milestones.reportedDate}</dd>
-          </div>
-          <div className="date-stamp">
-            <dt>I’d see them again</dt>
-            <dd>{matches.milestones.wouldSeeAgain}</dd>
-          </div>
-        </dl>
-        {matches.datePortraits.length > 0 && <MatchPortraits portraits={matches.datePortraits} dates />}
-        <p className="date-note">Date counts come from this demo’s self-reported We Met responses.</p>
+        <DateJourney matches={matches.journey} />
       </>,
     },
     {
