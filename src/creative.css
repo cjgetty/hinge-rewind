@@ -93,3 +93,5 @@ button.ink-toggle {
   color: var(--purple);
   border-color: #c9bacd;
 }
+
+.share-sheet .print-output-actions .primary-action { margin-top: 0; }
